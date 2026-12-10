@@ -1,0 +1,1152 @@
+/* styl.css — Kieszonkowy Planer (Etap 1) */
+
+/* Reset i podstawy */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  /* Kolory jasne */
+  --bg: #FFFFFF;
+  --bg-secondary: #F8F9FA;
+  --text: #212529;
+  --text-secondary: #6C757D;
+  --border: #DEE2E6;
+  --primary: #3F52E3;
+  --primary-light: #EBEDFC;
+  --danger: #D9480F;
+  --danger-light: #FFF4E6;
+  --success: #2F9E44;
+  --tab-active: #3F52E3;
+  --tab-inactive: #6C757D;
+}
+
+body.dark {
+  /* Kolory ciemne */
+  --bg: #1A1A1A;
+  --bg-secondary: #2D2D2D;
+  --text: #E9ECEF;
+  --text-secondary: #ADB5BD;
+  --border: #495057;
+  --primary: #5B6FF5;
+  --primary-light: #2A3366;
+  --danger: #FF6B35;
+  --danger-light: #4D2819;
+  --success: #51CF66;
+  --tab-active: #5B6FF5;
+  --tab-inactive: #ADB5BD;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  padding-bottom: 56px; /* wysokość dolnego paska */
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Layout */
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* Górny pasek (nagłówek) */
+.top-bar {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  z-index: 100;
+}
+
+.top-bar-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.btn-settings {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-settings:hover {
+  background: var(--bg-secondary);
+}
+
+/* Dolny pasek zakładek */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  z-index: 100;
+}
+
+.tab-btn {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--tab-inactive);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 4px;
+}
+
+.tab-btn.active {
+  color: var(--tab-active);
+}
+
+.tab-icon {
+  font-size: 24px;
+}
+
+/* Zakładki */
+.tab-content {
+  min-height: calc(100vh - 56px - 56px);
+  padding: 16px;
+}
+
+/* Ekran "Brak danych" */
+#screen-no-data {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 112px);
+  text-align: center;
+  padding: 32px;
+}
+
+#screen-no-data h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+#screen-no-data p {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+}
+
+.btn-primary {
+  display: inline-block;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 48px;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+}
+
+/* Modal (okno ustawień) */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modal-content {
+  background: var(--bg);
+  border-radius: 16px;
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.btn-close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-section {
+  margin-bottom: 24px;
+}
+
+.modal-section h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.form-select {
+  width: 100%;
+  height: 48px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--text);
+  font-size: 16px;
+  padding: 0 12px;
+}
+
+.btn-import {
+  display: inline-block;
+  padding: 12px 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 48px;
+}
+
+.btn-import:hover {
+  background: var(--border);
+}
+
+.plans-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.plan-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  cursor: pointer;
+}
+
+.plan-item:hover {
+  background: var(--border);
+}
+
+.plan-item.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.plan-info {
+  flex: 1;
+}
+
+.plan-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.plan-meta {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.btn-delete-plan {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--danger-light);
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-delete-plan:hover {
+  opacity: 0.8;
+}
+
+.no-plans {
+  padding: 24px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+/* Przyciski min. 48 × 48 px (Android touch target) */
+button {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+/* Wysokość głównego widoku (bez górnego i dolnego paska) */
+.main-view {
+  min-height: calc(100vh - 112px);
+}
+
+/* === ETAP 2: Zakładka "Dziś" === */
+
+/* Górny pasek nawigacji dnia */
+.day-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+
+.day-nav-btn {
+  min-width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--text);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.day-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.day-nav-btn:not(:disabled):hover {
+  background: var(--border);
+}
+
+.day-nav-label {
+  flex: 1;
+  height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.day-subtitle {
+  padding: 8px 16px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Ramka "Pamiętaj dziś" */
+.ramka-pamietaj {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+}
+
+.ramka-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.pamietaj-item {
+  padding: 8px 0;
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.pamietaj-item.warn {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Oś dnia */
+.os-dnia {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+/* Karty */
+.karta {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.karta-time {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+
+.karta-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.karta-addr {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.karta-place-note {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.5;
+  margin-top: 8px;
+}
+
+.karta-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-action {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-action:hover {
+  background: var(--border);
+}
+
+/* Karta przejazdu */
+.karta-transit-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.karta-transit-icon {
+  font-size: 32px;
+}
+
+.karta-transit-info {
+  flex: 1;
+}
+
+.karta-summary {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.toggle-icon {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.karta-transit-body {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.stop-item {
+  padding: 8px 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.stop-time {
+  font-weight: 600;
+  color: var(--primary);
+  margin-right: 8px;
+}
+
+.btn-maps {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Karta outdoor */
+.karta-outdoor-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.outdoor-icon {
+  font-size: 32px;
+}
+
+.karta-outdoor-params {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.karta-outdoor-actions {
+  margin-top: 12px;
+}
+
+/* Karta notatki */
+.karta-note {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.6;
+  background: var(--bg-secondary);
+  border-left: 4px solid var(--text-secondary);
+}
+
+/* Zwijane sekcje */
+.sekcja-zwijana {
+  margin: 24px 0;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.sekcja-header {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.sekcja-body {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--bg-secondary);
+  border-radius: 8px;
+}
+
+.ciekawostka-item, .przyroda-item {
+  padding: 8px 0;
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+/* Modal "Pokaż" (pełnoekranowy) */
+.modal-pokaz {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #FFFFFF;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.modal-pokaz-content {
+  width: 100%;
+  max-width: 600px;
+  text-align: center;
+}
+
+.btn-close-pokaz {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.1);
+  color: #000000;
+  font-size: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.pokaz-local {
+  margin-bottom: 32px;
+}
+
+.pokaz-local-name {
+  font-size: 48px;
+  font-weight: 700;
+  color: #000000;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+
+.pokaz-local-addr {
+  font-size: 36px;
+  color: #000000;
+  line-height: 1.3;
+}
+
+.pokaz-english {
+  font-size: 20px;
+  color: #666666;
+  line-height: 1.5;
+}
+
+/* Toast (krótka wiadomość) */
+.toast {
+  position: fixed;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: rgba(0, 0, 0, 0.8);
+  color: #FFFFFF;
+  padding: 12px 24px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 3000;
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s;
+  white-space: nowrap;
+  max-width: 90%;
+  text-align: center;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Lista wyboru dnia */
+.day-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.day-picker-item {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.day-picker-item:hover {
+  background: var(--border);
+}
+
+.day-picker-item.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  font-weight: 600;
+}
+
+/* === ETAP 3: Zakładka "Pamiętaj" === */
+
+/* Sekcje */
+.pam-sekcja {
+  margin-bottom: 32px;
+}
+
+.pam-sekcja-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--border);
+}
+
+/* Do dopięcia */
+.pam-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  margin-bottom: 12px;
+}
+
+.pam-item.warn {
+  border-color: var(--danger);
+  background: var(--danger-light);
+}
+
+.pam-item.done {
+  opacity: 0.5;
+}
+
+.pam-item.done .pam-title {
+  text-decoration: line-through;
+}
+
+.pam-checkbox {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  min-width: 32px;
+  min-height: 32px;
+}
+
+.pam-checkbox input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pam-checkmark {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  position: relative;
+}
+
+.pam-checkbox input:checked + .pam-checkmark {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.pam-checkbox input:checked + .pam-checkmark::after {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #FFFFFF;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.pam-content {
+  flex: 1;
+}
+
+.pam-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.pam-sub {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.pam-date {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+
+/* Listy kontrolne */
+.lista-kontrolna {
+  margin-bottom: 24px;
+}
+
+.lista-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.lista-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  margin-bottom: 8px;
+}
+
+.lista-item.done {
+  opacity: 0.5;
+}
+
+.lista-item.done .lista-text {
+  text-decoration: line-through;
+}
+
+.lista-text {
+  font-size: 16px;
+  color: var(--text);
+}
+
+/* Bilety okresowe */
+.bilet-item {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  margin-bottom: 12px;
+}
+
+.bilet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.bilet-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bilet-cost {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.bilet-info {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.bilet-info > div {
+  margin-bottom: 4px;
+}
+
+.bilet-wym {
+  color: var(--danger);
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+/* Noclegi */
+.nocleg-item {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  margin-bottom: 12px;
+}
+
+.nocleg-header {
+  margin-bottom: 12px;
+}
+
+.nocleg-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.nocleg-city {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.nocleg-info {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.nocleg-info > div {
+  margin-bottom: 4px;
+}
+
+.nocleg-cxl {
+  color: var(--danger);
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.nocleg-note {
+  font-style: italic;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+
+.nocleg-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Rezerwacje */
+.rez-item {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  margin-bottom: 12px;
+}
+
+.rez-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.rez-icon {
+  font-size: 32px;
+}
+
+.rez-label {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.rez-date {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.rez-no {
+  font-size: 14px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* === ETAP 4: Zakładka "Trasy" === */
+
+/* Filtr pigułkowy */
+.trasy-filtr {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.filtr-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--bg-secondary);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 40px;
+}
+
+.filtr-btn:hover {
+  background: var(--border);
+}
+
+.filtr-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* Dzień z trasami */
+.trasy-dzien {
+  margin-bottom: 32px;
+}
+
+.trasy-dzien-header {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--border);
+}
+
+/* Karty tras */
+.trasy-karta {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  margin-bottom: 12px;
+}
+
+.trasy-transit-header, .trasy-outdoor-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.trasy-icon {
+  font-size: 32px;
+}
+
+.trasy-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.trasy-summary, .trasy-params {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.trasy-stops {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* Profil wysokości */
+.trasy-profil {
+  margin: 12px 0;
+  padding: 12px;
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+}
+
+.profil-svg {
+  display: block;
+}
+
+/* Przycisk GPX dnia */
+.btn-gpx-dzien {
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 24px;
+  border: 2px solid var(--primary);
+  border-radius: 12px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 48px;
+}
+
+.btn-gpx-dzien:hover {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+
+

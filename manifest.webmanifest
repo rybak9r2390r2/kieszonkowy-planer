@@ -1,0 +1,21 @@
+{
+  "name": "Kieszonkowy Planer",
+  "short_name": "Planer",
+  "description": "Offline pilot podróży z Planer2 dla Wanderloga",
+  "start_url": "./",
+  "display": "standalone",
+  "theme_color": "#3F52E3",
+  "background_color": "#FFFFFF",
+  "icons": [
+    {
+      "src": "ikony/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "ikony/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

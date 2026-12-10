@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#3F52E3">
+  <meta name="description" content="Kieszonkowy Planer — offline pilot podróży">
+  <title>Kieszonkowy Planer</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikony/icon-192.png">
+  <link rel="stylesheet" href="css/styl.css">
+</head>
+<body>
+
+  <!-- Górny pasek -->
+  <div class="top-bar">
+    <div class="top-bar-title">Kieszonkowy Planer</div>
+    <button id="btn-settings" class="btn-settings" aria-label="Ustawienia">⚙️</button>
+  </div>
+
+  <!-- Ekran "Brak danych" -->
+  <div id="screen-no-data" class="hidden">
+    <h2>Brak planu podróży</h2>
+    <p>Wgraj plik .json z Planer2 dla Wanderloga</p>
+    <button class="btn-primary" onclick="document.getElementById('btn-settings').click()">Otwórz ustawienia</button>
+  </div>
+
+  <!-- Zakładka 1: Dziś -->
+  <div id="tab-dzis" class="tab-content hidden" data-tab="dzis">
+    <div class="container">
+      <p>Zakładka Dziś — w budowie (Etap 2)</p>
+    </div>
+  </div>
+
+  <!-- Zakładka 2: Pamiętaj -->
+  <div id="tab-pamietaj" class="tab-content hidden" data-tab="pamietaj">
+    <div class="container">
+      <p>Zakładka Pamiętaj — w budowie (Etap 3)</p>
+    </div>
+  </div>
+
+  <!-- Zakładka 3: Trasy -->
+  <div id="tab-trasy" class="tab-content hidden" data-tab="trasy">
+    <div class="container">
+      <p>Zakładka Trasy — w budowie (Etap 4)</p>
+    </div>
+  </div>
+
+  <!-- Dolny pasek zakładek -->
+  <nav class="bottom-nav">
+    <button class="tab-btn active" data-tab="dzis" aria-label="Dziś">
+      <span class="tab-icon">📅</span>
+      <span>Dziś</span>
+    </button>
+    <button class="tab-btn" data-tab="pamietaj" aria-label="Pamiętaj">
+      <span class="tab-icon">✓</span>
+      <span>Pamiętaj</span>
+    </button>
+    <button class="tab-btn" data-tab="trasy" aria-label="Trasy">
+      <span class="tab-icon">🗺️</span>
+      <span>Trasy</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Ustawienia -->
+  <div id="modal-settings" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Ustawienia</h2>
+        <button id="btn-close-settings" class="btn-close" aria-label="Zamknij">×</button>
+      </div>
+
+      <!-- Import JSON -->
+      <div class="modal-section">
+        <h3>Wczytaj plan</h3>
+        <label for="btn-import-json" class="btn-import">
+          📁 Wybierz plik .json
+        </label>
+        <input type="file" id="btn-import-json" accept=".json" style="display: none;">
+      </div>
+
+      <!-- Lista planów -->
+      <div class="modal-section">
+        <h3>Wgrane plany</h3>
+        <div id="plans-list" class="plans-list">
+          <div class="no-plans">Brak wgranych planów</div>
+        </div>
+      </div>
+
+      <!-- Motyw -->
+      <div class="modal-section">
+        <div class="form-group">
+          <label class="form-label" for="setting-theme">Motyw</label>
+          <select id="setting-theme" class="form-select">
+            <option value="light">Jasny</option>
+            <option value="dark">Ciemny</option>
+          </select>
+        </div>
+
+        <!-- Tryb nawigacji -->
+        <div class="form-group">
+          <label class="form-label" for="setting-navmode">Nawigacja</label>
+          <select id="setting-navmode" class="form-select">
+            <option value="geo">Android (geo:)</option>
+            <option value="gmaps">Google Maps (URL)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button id="btn-save-settings" class="btn-primary">Zapisz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skrypty -->
+  <script src="js/db.js"></script>
+  <script src="js/linki.js"></script>
+  <script src="js/gpx.js"></script>
+  <script src="js/widok-dzis.js"></script>
+  <script src="js/widok-pamietaj.js"></script>
+  <script src="js/widok-trasy.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
