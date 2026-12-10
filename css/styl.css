@@ -590,26 +590,13 @@ button {
   padding-left: 13px;
 }
 
-/* Oś czasu miejsc (z pinezką-łezką SVG) */
+/* Oś czasu miejsc (3-sekcyjny pilot: Zaliczono → TERAZ → Dalej) */
 .os-dnia {
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 0 16px 16px;
   position: relative;
-  counter-reset: place-counter;
-}
-
-/* Linia przerywana między kartami */
-.os-dnia::before {
-  content: "";
-  position: absolute;
-  left: 29px;
-  top: 60px;
-  bottom: 60px;
-  width: 1.5px;
-  border-left: 1.5px dashed var(--border);
-  z-index: 0;
 }
 
 /* Karty miejsc */
@@ -620,10 +607,6 @@ button {
   background: var(--bg-card);
   position: relative;
   border: none;
-}
-
-.karta-place {
-  counter-increment: place-counter;
 }
 
 /* Pinezka-łezka SVG (26×34 px) z białym numerem — kolor z var(--day-color) */
@@ -645,7 +628,7 @@ button {
 }
 
 .karta-place::after {
-  content: counter(place-counter);
+  content: attr(data-num);
   position: absolute;
   left: 16px;
   top: 18px;
@@ -843,7 +826,294 @@ button {
   text-decoration: none;
 }
 
-/* Karta outdoor */
+.karta-outdoor-actions {
+  margin-top: 12px;
+}
+
+/* === 3-SEKCYJNY PILOT (kp-v10) === */
+
+/* Sekcja 1: Zaliczono (zwijana) */
+.dzis-done-bar {
+  padding: 12px 16px;
+  background: var(--success-light);
+  border-radius: 10px;
+  cursor: pointer;
+  margin: 0 0 16px;
+}
+
+.dzis-done-bar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.dzis-done-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.dzis-done-list {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.dzis-done-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.dzis-done-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.dzis-done-num,
+.dzis-done-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--day-color, var(--primary));
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.dzis-done-name {
+  font-size: 14px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-undo {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 32px;
+  flex-shrink: 0;
+}
+
+.btn-undo:hover {
+  background: var(--bg-card);
+}
+
+/* Sekcja 2: TERAZ */
+.dzis-teraz-wrap {
+  margin-bottom: 20px;
+}
+
+.dzis-teraz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 0;
+}
+
+.dzis-teraz-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 0.5px;
+}
+
+.dzis-teraz-progress {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.karta-teraz {
+  background: var(--bg);
+  border: 2px solid var(--day-color, var(--primary));
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+.btn-zaliczone {
+  width: 100%;
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--success-light);
+  color: var(--success);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-zaliczone:hover {
+  background: var(--success);
+  color: #FFFFFF;
+}
+
+/* Dzień zaliczony */
+.dzis-all-done {
+  padding: 48px 24px;
+  text-align: center;
+  background: var(--success-light);
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.dzis-all-done-icon {
+  color: var(--success);
+  margin-bottom: 16px;
+}
+
+.dzis-all-done-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.dzis-all-done-sub {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+}
+
+/* Sekcja 3: Dalej */
+.dzis-dalej-header {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  padding-left: 0;
+}
+
+.dzis-dalej-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.karta-dalej {
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.karta-dalej-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.karta-dalej-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.karta-dalej-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--bg);
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.karta-dalej-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.karta-dalej-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.karta-dalej-addr,
+.karta-dalej-time {
+  font-size: 13px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.karta-dalej-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-zaliczone-small {
+  width: 100%;
+  margin-top: 10px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--success-light);
+  color: var(--success);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-zaliczone-small:hover {
+  background: var(--success);
+  color: #FFFFFF;
+}
+
+.dzis-notes {
+  margin-top: 20px;
+}
+
+/* === KONIEC 3-SEKCYJNEGO PILOTA === */
+
+/* Karta przejazdu */
 .karta-outdoor {
   padding-left: 14px;
 }

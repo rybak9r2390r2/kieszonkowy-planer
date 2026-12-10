@@ -1,5 +1,8 @@
-// widok-dzis.js — zakładka „Dziś" v2 (pasek pigułek, kompaktowe paski, pinezka-łezka SVG)
+// widok-dzis.js — zakładka „Dziś" kp-v10 (3-sekcyjny pilot: Zaliczono → TERAZ → Dalej)
 "use strict";
+
+// Stan zwijanych sekcji „Zaliczono" per dzień
+let DZIS_DONE_OPEN = {};
 
 // Renderuj zakładkę „Dziś"
 function dzisRender() {
@@ -215,102 +218,278 @@ function dzisKompaktowePaski(day) {
   return strips.join("");
 }
 
-// Oś dnia (items)
+// Oś dnia (3-sekcyjny pilot: Zaliczono → TERAZ → Dalej)
 function dzisOsDnia(day) {
   if (!day.items || day.items.length === 0) {
     return "<div style='padding: 16px; text-align: center; color: var(--text-secondary);'>Brak elementów na ten dzień</div>";
   }
 
-  const html = day.items.map((item, idx) => {
-    if (item.kind === "place") return dzisKartaMiejsce(item, idx);
-    if (item.kind === "transit_group") return dzisKartaPrzejazd(item, idx);
-    if (item.kind === "outdoor") return dzisKartaOutdoor(item, idx);
+  // Zbierz kroki (place, transit_group, outdoor) z deterministycznymi ID i numerami miejsc
+  const steps = [];
+  const notes = [];
+  let placeNum = 0;
+
+  for (let idx = 0; idx < day.items.length; idx++) {
+    const item = day.items[idx];
     if (item.kind === "note") {
-      // Pomiń notatki-rezerwacje (pokazane już u góry dnia)
       const text = item.text || "";
-      if (text.startsWith("Nocleg —") || text.startsWith("Lot —") || text.startsWith("Pociąg —") || text.startsWith("Prom —")) {
-        return "";
+      // Pomiń notatki-rezerwacje (już u góry)
+      if (!text.startsWith("Nocleg —") && !text.startsWith("Lot —") && !text.startsWith("Pociąg —") && !text.startsWith("Prom —")) {
+        notes.push(item);
       }
-      return dzisKartaNotatka(item);
+      continue;
     }
-    return "";
-  }).join("");
+    if (item.kind === "place" || item.kind === "transit_group" || item.kind === "outdoor") {
+      const stepId = item.id ? "step-" + item.id : "step-" + day.date + "-" + idx;
+      if (item.kind === "place") {
+        placeNum++;
+        steps.push({ item, idx, stepId, placeNum });
+      } else {
+        steps.push({ item, idx, stepId, placeNum: null });
+      }
+    }
+  }
 
-  return `<div class="os-dnia">${html}</div>`;
-}
+  if (steps.length === 0 && notes.length === 0) {
+    return "<div style='padding: 16px; text-align: center; color: var(--text-secondary);'>Brak kroków na ten dzień</div>";
+  }
 
-// Karta miejsca (z pinezką-łezką SVG i numerem)
-function dzisKartaMiejsce(item, idx) {
-  const timeTxt = item.time && item.tend ? `${item.time}–${item.tend}` : item.time || "";
-  const hasLoc = item.loc && (item.loc.n || item.loc.a);
-  const hasAddr = item.addr;
+  // Podział na zaliczone i todo
+  const doneSteps = steps.filter(s => APP.doneIds.has(s.stepId));
+  const todoSteps = steps.filter(s => !APP.doneIds.has(s.stepId));
+  const totalSteps = steps.length;
 
-  return `
-    <div class="karta karta-place">
-      <div class="karta-name">${item.name}</div>
-      ${item.addr ? `<div class="karta-addr">${item.addr}</div>` : ""}
-      ${item.note ? `<div class="karta-place-note">${item.note}</div>` : ""}
-      <div class="karta-actions">
-        ${timeTxt ? `<span class="karta-time">${timeTxt}</span>` : ""}
-        ${item.ll ? `<button class="btn-prowadz" data-ll="${item.ll.join(",")}" data-name="${item.name}">${ikona("nav", 16)} Prowadź</button>` : ""}
-        ${hasLoc || hasAddr ? `<button class="btn-pokaz" data-idx="${idx}">${ikona("eye", 16)} Pokaż</button>` : ""}
-      </div>
-    </div>
-  `;
-}
+  let html = `<div class="os-dnia">`;
 
-// Karta przejazdu (transit_group) — zwijana
-function dzisKartaPrzejazd(item, idx) {
-  const iconSvg = item.icon === "bus" ? ikona("bus", 32) : ikona("train", 32);
-  const stopsHtml = item.stops ? item.stops.map(stop => {
-    return `<div class="stop-item"><span class="stop-time">${stop.time}</span> ${stop.name}</div>`;
-  }).join("") : "";
-
-  return `
-    <div class="karta karta-transit">
-      <div class="karta-transit-header" data-toggle="transit-${idx}">
-        <div class="karta-transit-icon">${iconSvg}</div>
-        <div class="karta-transit-info">
-          <div class="karta-name">${item.title}</div>
-          <div class="karta-summary">${item.summary}</div>
+  // Sekcja 1: Zaliczono (zwijana)
+  if (doneSteps.length > 0) {
+    const isOpen = DZIS_DONE_OPEN[day.date] || false;
+    const progress = totalSteps > 0 ? (doneSteps.length / totalSteps) * 100 : 0;
+    html += `
+      <div class="dzis-done-bar" data-toggle-done="${day.date}">
+        <div class="dzis-done-bar-row">
+          <div class="dzis-done-bar-left">
+            <span>${ikona("check", 16)}</span>
+            <span>Zaliczono (${doneSteps.length}/${totalSteps})</span>
+          </div>
+          <span class="toggle-icon">${isOpen ? ikona("chevronUp", 12) : ikona("chevronDown", 12)}</span>
         </div>
-        <span class="toggle-icon">${ikona("chevronDown", 12)}</span>
-      </div>
-      <div class="karta-transit-body hidden" id="transit-${idx}">
-        ${stopsHtml}
-        ${item.mapsUrl ? `<a href="${item.mapsUrl}" target="_blank" class="btn-action btn-maps">Sprawdź rozkład w Mapach</a>` : ""}
-      </div>
-    </div>
-  `;
-}
-
-// Karta outdoor (szlak/rower)
-function dzisKartaOutdoor(item, idx) {
-  const iconSvg = item.mode === "trek" ? ikona("hike", 32) : ikona("bike", 32);
-  const upDown = `↑ ${item.up} m · ↓ ${item.down} m`;
-  const minTxt = item.min >= 60 ? `${Math.floor(item.min / 60)} h ${item.min % 60} min` : `${item.min} min`;
-
-  return `
-    <div class="karta karta-outdoor">
-      <div class="karta-outdoor-header">
-        <span class="outdoor-icon">${iconSvg}</span>
-        <div>
-          <div class="karta-name">${item.from} → ${item.to}</div>
-          <div class="karta-outdoor-params">${item.km} km · ${upDown} · ${minTxt}</div>
+        <div class="lista-progress-bar">
+          <div class="lista-progress-fill" style="width: ${progress}%"></div>
         </div>
       </div>
-      ${item.pts && item.pts.length > 0 ? `<div class="karta-outdoor-actions"><button class="btn-action btn-gpx" data-idx="${idx}">${ikona("download", 16)} Pobierz GPX</button></div>` : ""}
-    </div>
-  `;
+    `;
+    if (isOpen) {
+      html += `<div class="dzis-done-list">`;
+      for (const step of doneSteps) {
+        const numOrIcon = step.placeNum ? `<span class="dzis-done-num">${step.placeNum}</span>` : `<span class="dzis-done-icon">${step.item.kind === "outdoor" ? ikona("hike", 18) : ikona("train", 18)}</span>`;
+        html += `
+          <div class="dzis-done-item">
+            <div class="dzis-done-item-left">
+              ${numOrIcon}
+              <span class="dzis-done-name">${step.item.name || step.item.title || step.item.from}</span>
+            </div>
+            <button class="btn-undo" data-step-undo="${step.stepId}">Cofnij</button>
+          </div>
+        `;
+      }
+      html += `</div>`;
+    }
+  }
+
+  // Sekcja 2: TERAZ
+  if (todoSteps.length === 0) {
+    // Wszystko zaliczone
+    html += `
+      <div class="dzis-all-done">
+        <div class="dzis-all-done-icon">${ikona("check", 48)}</div>
+        <div class="dzis-all-done-title">Dzień zaliczony!</div>
+        <div class="dzis-all-done-sub">${totalSteps}/${totalSteps} kroków</div>
+        ${APP.currentDayIndex < APP.currentPlan.dni.length - 1 ? `<button class="btn-primary" id="btn-next-day">Następny dzień →</button>` : ""}
+      </div>
+    `;
+  } else {
+    const currentStep = todoSteps[0];
+    html += `
+      <div class="dzis-teraz-wrap">
+        <div class="dzis-teraz-header">
+          <span class="dzis-teraz-label">TERAZ</span>
+          <span class="dzis-teraz-progress">Krok ${doneSteps.length + 1} z ${totalSteps}</span>
+        </div>
+        ${dzisRenderStep(currentStep, true)}
+        <button class="btn-zaliczone" data-step-done="${currentStep.stepId}">${ikona("check", 18)} Zaliczone — dalej</button>
+      </div>
+    `;
+
+    // Sekcja 3: Dalej
+    const nextSteps = todoSteps.slice(1);
+    if (nextSteps.length > 0) {
+      html += `
+        <div class="dzis-dalej-header">Dalej (${nextSteps.length})</div>
+        <div class="dzis-dalej-list">
+      `;
+      for (const step of nextSteps) {
+        html += dzisRenderStepDalej(step);
+      }
+      html += `</div>`;
+    }
+  }
+
+  // Notatki na końcu
+  if (notes.length > 0) {
+    html += `<div class="dzis-notes">`;
+    for (const note of notes) {
+      html += `<div class="karta karta-note">${note.text}</div>`;
+    }
+    html += `</div>`;
+  }
+
+  html += `</div>`;
+  return html;
 }
 
-// Karta notatki
-function dzisKartaNotatka(item) {
-  return `
-    <div class="karta karta-note">
-      ${item.text}
-    </div>
-  `;
+// Renderuj pojedynczy krok (pełna karta)
+function dzisRenderStep(step, isTeraz = false) {
+  const { item, idx, placeNum } = step;
+  const kartaClass = isTeraz ? "karta karta-teraz" : "karta";
+
+  if (item.kind === "place") {
+    const timeTxt = item.time && item.tend ? `${item.time}–${item.tend}` : item.time || "";
+    const hasLoc = item.loc && (item.loc.n || item.loc.a);
+    const hasAddr = item.addr;
+    return `
+      <div class="${kartaClass} karta-place" data-num="${placeNum}">
+        <div class="karta-name">${item.name}</div>
+        ${item.addr ? `<div class="karta-addr">${item.addr}</div>` : ""}
+        ${item.note ? `<div class="karta-place-note">${item.note}</div>` : ""}
+        <div class="karta-actions">
+          ${timeTxt ? `<span class="karta-time">${timeTxt}</span>` : ""}
+          ${item.ll ? `<button class="btn-prowadz" data-ll="${item.ll.join(",")}" data-name="${item.name}">${ikona("nav", 16)} Prowadź</button>` : ""}
+          ${hasLoc || hasAddr ? `<button class="btn-pokaz" data-idx="${idx}">${ikona("eye", 16)} Pokaż</button>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  if (item.kind === "transit_group") {
+    const iconSvg = item.icon === "bus" ? ikona("bus", 32) : ikona("train", 32);
+    const stopsHtml = item.stops ? item.stops.map(stop => `<div class="stop-item"><span class="stop-time">${stop.time}</span> ${stop.name}</div>`).join("") : "";
+    return `
+      <div class="${kartaClass} karta-transit">
+        <div class="karta-transit-header" data-toggle="transit-${idx}">
+          <div class="karta-transit-icon">${iconSvg}</div>
+          <div class="karta-transit-info">
+            <div class="karta-name">${item.title}</div>
+            <div class="karta-summary">${item.summary}</div>
+          </div>
+          <span class="toggle-icon">${ikona("chevronDown", 12)}</span>
+        </div>
+        <div class="karta-transit-body hidden" id="transit-${idx}">
+          ${stopsHtml}
+          ${item.mapsUrl ? `<a href="${item.mapsUrl}" target="_blank" class="btn-action btn-maps">Sprawdź rozkład w Mapach</a>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  if (item.kind === "outdoor") {
+    const iconSvg = item.mode === "trek" ? ikona("hike", 32) : ikona("bike", 32);
+    const upDown = `↑ ${item.up} m · ↓ ${item.down} m`;
+    const minTxt = item.min >= 60 ? `${Math.floor(item.min / 60)} h ${item.min % 60} min` : `${item.min} min`;
+    return `
+      <div class="${kartaClass} karta-outdoor">
+        <div class="karta-outdoor-header">
+          <span class="outdoor-icon">${iconSvg}</span>
+          <div>
+            <div class="karta-name">${item.from} → ${item.to}</div>
+            <div class="karta-outdoor-params">${item.km} km · ${upDown} · ${minTxt}</div>
+          </div>
+        </div>
+        ${item.pts && item.pts.length > 0 ? `<div class="karta-outdoor-actions"><button class="btn-action btn-gpx" data-idx="${idx}">${ikona("download", 16)} Pobierz GPX</button></div>` : ""}
+      </div>
+    `;
+  }
+
+  return "";
+}
+
+// Renderuj krok w sekcji „Dalej" (kompaktowy, zwijany)
+function dzisRenderStepDalej(step) {
+  const { item, idx, stepId, placeNum } = step;
+  const toggleId = `dalej-${stepId}`;
+
+  if (item.kind === "place") {
+    const timeTxt = item.time && item.tend ? `${item.time}–${item.tend}` : item.time || "";
+    const hasLoc = item.loc && (item.loc.n || item.loc.a);
+    const hasAddr = item.addr;
+    return `
+      <div class="karta-dalej" data-toggle-dalej="${toggleId}">
+        <div class="karta-dalej-header">
+          <span class="karta-dalej-num" style="background: var(--day-color, var(--primary));">${placeNum}</span>
+          <div class="karta-dalej-info">
+            <div class="karta-dalej-name">${item.name}</div>
+            ${item.addr ? `<div class="karta-dalej-addr">${item.addr}</div>` : ""}
+            ${timeTxt ? `<div class="karta-dalej-time">${timeTxt}</div>` : ""}
+          </div>
+          <span class="toggle-icon">${ikona("chevronDown", 12)}</span>
+        </div>
+        <div class="karta-dalej-body hidden" id="${toggleId}">
+          ${item.note ? `<div class="karta-place-note">${item.note}</div>` : ""}
+          <div class="karta-actions" style="margin-top: 10px;">
+            ${item.ll ? `<button class="btn-prowadz" data-ll="${item.ll.join(",")}" data-name="${item.name}">${ikona("nav", 16)} Prowadź</button>` : ""}
+            ${hasLoc || hasAddr ? `<button class="btn-pokaz" data-idx="${idx}">${ikona("eye", 16)} Pokaż</button>` : ""}
+          </div>
+          <button class="btn-zaliczone-small" data-step-done="${stepId}">${ikona("check", 16)} Zaliczone</button>
+        </div>
+      </div>
+    `;
+  }
+
+  if (item.kind === "transit_group") {
+    const iconSvg = item.icon === "bus" ? ikona("bus", 24) : ikona("train", 24);
+    const stopsHtml = item.stops ? item.stops.map(stop => `<div class="stop-item"><span class="stop-time">${stop.time}</span> ${stop.name}</div>`).join("") : "";
+    return `
+      <div class="karta-dalej" data-toggle-dalej="${toggleId}">
+        <div class="karta-dalej-header">
+          <span class="karta-dalej-icon">${iconSvg}</span>
+          <div class="karta-dalej-info">
+            <div class="karta-dalej-name">${item.title}</div>
+            <div class="karta-dalej-addr">${item.summary}</div>
+          </div>
+          <span class="toggle-icon">${ikona("chevronDown", 12)}</span>
+        </div>
+        <div class="karta-dalej-body hidden" id="${toggleId}">
+          ${stopsHtml}
+          ${item.mapsUrl ? `<a href="${item.mapsUrl}" target="_blank" class="btn-action btn-maps" style="margin-top: 10px;">Sprawdź rozkład w Mapach</a>` : ""}
+          <button class="btn-zaliczone-small" data-step-done="${stepId}">${ikona("check", 16)} Zaliczone</button>
+        </div>
+      </div>
+    `;
+  }
+
+  if (item.kind === "outdoor") {
+    const iconSvg = item.mode === "trek" ? ikona("hike", 24) : ikona("bike", 24);
+    const upDown = `↑ ${item.up} m · ↓ ${item.down} m`;
+    const minTxt = item.min >= 60 ? `${Math.floor(item.min / 60)} h ${item.min % 60} min` : `${item.min} min`;
+    return `
+      <div class="karta-dalej" data-toggle-dalej="${toggleId}">
+        <div class="karta-dalej-header">
+          <span class="karta-dalej-icon">${iconSvg}</span>
+          <div class="karta-dalej-info">
+            <div class="karta-dalej-name">${item.from} → ${item.to}</div>
+            <div class="karta-dalej-addr">${item.km} km · ${upDown} · ${minTxt}</div>
+          </div>
+          <span class="toggle-icon">${ikona("chevronDown", 12)}</span>
+        </div>
+        <div class="karta-dalej-body hidden" id="${toggleId}">
+          ${item.pts && item.pts.length > 0 ? `<button class="btn-action btn-gpx" data-idx="${idx}" style="margin-top: 10px;">${ikona("download", 16)} Pobierz GPX</button>` : ""}
+          <button class="btn-zaliczone-small" data-step-done="${stepId}">${ikona("check", 16)} Zaliczone</button>
+        </div>
+      </div>
+    `;
+  }
+
+  return "";
 }
 
 // Sekcja „Ciekawostki i święta" (zwijana)
@@ -363,7 +542,7 @@ function dzisPrzyrodaSekcja(day) {
 // Podepnij nasłuchy
 function dzisNasluchy() {
   // Pigułki dni (klik)
-  document.querySelectorAll(".day-pill").forEach(pill => {
+  document.querySelectorAll("#tab-dzis .day-pill").forEach(pill => {
     pill.addEventListener("click", () => {
       const idx = parseInt(pill.dataset.index);
       if (idx !== APP.currentDayIndex) {
@@ -411,78 +590,6 @@ function dzisNasluchy() {
     });
   });
 
-  // Gest swipe (lewo/prawo) na całej zakładce (z wykluczeniem paska dni)
-  const tabDzis = document.getElementById("tab-dzis");
-  if (tabDzis) {
-    let touchStartX = 0;
-    let touchStartY = 0;
-
-    tabDzis.addEventListener("touchstart", (e) => {
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-    });
-
-    tabDzis.addEventListener("touchend", (e) => {
-      // Ignoruj dotyk, jeśli zaczął się na pasku dni (żeby pasek był swobodnie przewijany)
-      if (e.target.closest("#day-strip")) return;
-
-      const touchEndX = e.changedTouches[0].clientX;
-      const touchEndY = e.changedTouches[0].clientY;
-      const deltaX = touchEndX - touchStartX;
-      const deltaY = touchEndY - touchStartY;
-
-      // Ignoruj gdy ruch jest bardziej pionowy
-      if (Math.abs(deltaY) > Math.abs(deltaX)) return;
-
-      // Próg 60 px w poziomie
-      if (deltaX > 60 && APP.currentDayIndex > 0) {
-        // Swipe w prawo → poprzedni dzień
-        APP.currentDayIndex--;
-        dzisRender();
-      } else if (deltaX < -60 && APP.currentDayIndex < APP.currentPlan.dni.length - 1) {
-        // Swipe w lewo → następny dzień
-        APP.currentDayIndex++;
-        dzisRender();
-      }
-    });
-  }
-
-  // Przyciski „Prowadź" w osi dnia
-  document.querySelectorAll(".os-dnia .btn-prowadz").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const ll = btn.dataset.ll.split(",").map(Number);
-      const name = btn.dataset.name;
-      const url = linkiProwadz(ll, name);
-      if (url) {
-        if (url.startsWith("geo:")) {
-          window.location.href = url;
-        } else {
-          window.open(url, "_blank");
-        }
-      }
-    });
-  });
-
-  // Przyciski „Pokaż" w osi dnia
-  document.querySelectorAll(".os-dnia .btn-pokaz").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const idx = parseInt(btn.dataset.idx);
-      const day = APP.currentPlan.dni[APP.currentDayIndex];
-      const item = day.items[idx];
-      if (item) dzisPokazModal(item);
-    });
-  });
-
-  // Przyciski GPX
-  document.querySelectorAll(".btn-gpx").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const idx = parseInt(btn.dataset.idx);
-      const day = APP.currentPlan.dni[APP.currentDayIndex];
-      const outdoor = day.items[idx];
-      if (outdoor) dzisGenerujGPX(outdoor);
-    });
-  });
-
   // Checkboxy zadań na dany dzień
   document.querySelectorAll(".top-strip-check").forEach(checkbox => {
     checkbox.addEventListener("change", async (e) => {
@@ -498,8 +605,133 @@ function dzisNasluchy() {
     });
   });
 
-  // Zwijane sekcje
-  document.querySelectorAll("[data-toggle]").forEach(header => {
+  // Klik w „Zaliczono" (rozwiń/zwiń)
+  document.querySelectorAll("[data-toggle-done]").forEach(bar => {
+    bar.addEventListener("click", () => {
+      const dayDate = bar.dataset.toggleDone;
+      DZIS_DONE_OPEN[dayDate] = !DZIS_DONE_OPEN[dayDate];
+      dzisRender();
+    });
+  });
+
+  // Przyciski „Zaliczone — dalej" i „Zaliczone"
+  document.querySelectorAll("[data-step-done]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const stepId = btn.dataset.stepDone;
+      APP.doneIds.add(stepId);
+      await dbSaveDoneIds(APP.currentPlan.tripId, APP.doneIds);
+      if (typeof pokazToast === "function") pokazToast("Zaliczone");
+      dzisRender();
+    });
+  });
+
+  // Przyciski „Cofnij"
+  document.querySelectorAll("[data-step-undo]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const stepId = btn.dataset.stepUndo;
+      APP.doneIds.delete(stepId);
+      await dbSaveDoneIds(APP.currentPlan.tripId, APP.doneIds);
+      dzisRender();
+    });
+  });
+
+  // Przycisk „Następny dzień →"
+  const btnNextDay = document.getElementById("btn-next-day");
+  if (btnNextDay) {
+    btnNextDay.addEventListener("click", () => {
+      if (APP.currentDayIndex < APP.currentPlan.dni.length - 1) {
+        APP.currentDayIndex++;
+        dzisRender();
+      }
+    });
+  }
+
+  // Zwijanie/rozwijanie kart „Dalej" (bez pełnego przerenderowania)
+  document.querySelectorAll("[data-toggle-dalej]").forEach(card => {
+    card.addEventListener("click", (e) => {
+      // Ignoruj klik w przyciski wewnątrz karty
+      if (e.target.closest("button") || e.target.closest("a")) return;
+
+      const toggleId = card.dataset.toggleDalej;
+      const body = document.getElementById(toggleId);
+      const header = card.querySelector(".karta-dalej-header");
+      const icon = header?.querySelector(".toggle-icon");
+      if (body) {
+        body.classList.toggle("hidden");
+        if (icon) {
+          icon.innerHTML = body.classList.contains("hidden") ? ikona("chevronDown", 12) : ikona("chevronUp", 12);
+        }
+      }
+    });
+  });
+
+  // Gest swipe (lewo/prawo) na całej zakładce
+  const tabDzis = document.getElementById("tab-dzis");
+  if (tabDzis) {
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    tabDzis.addEventListener("touchstart", (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    });
+
+    tabDzis.addEventListener("touchend", (e) => {
+      if (e.target.closest("#day-strip")) return;
+
+      const touchEndX = e.changedTouches[0].clientX;
+      const touchEndY = e.changedTouches[0].clientY;
+      const deltaX = touchEndX - touchStartX;
+      const deltaY = touchEndY - touchStartY;
+
+      if (Math.abs(deltaY) > Math.abs(deltaX)) return;
+
+      if (deltaX > 60 && APP.currentDayIndex > 0) {
+        APP.currentDayIndex--;
+        dzisRender();
+      } else if (deltaX < -60 && APP.currentDayIndex < APP.currentPlan.dni.length - 1) {
+        APP.currentDayIndex++;
+        dzisRender();
+      }
+    });
+  }
+
+  // Przyciski „Prowadź", „Pokaż", GPX w osi dnia (wszystkie sekcje)
+  document.querySelectorAll("#tab-dzis .os-dnia .btn-prowadz").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const ll = btn.dataset.ll.split(",").map(Number);
+      const name = btn.dataset.name;
+      const url = linkiProwadz(ll, name);
+      if (url) {
+        if (url.startsWith("geo:")) {
+          window.location.href = url;
+        } else {
+          window.open(url, "_blank");
+        }
+      }
+    });
+  });
+
+  document.querySelectorAll("#tab-dzis .os-dnia .btn-pokaz").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = parseInt(btn.dataset.idx);
+      const day = APP.currentPlan.dni[APP.currentDayIndex];
+      const item = day.items[idx];
+      if (item) dzisPokazModal(item);
+    });
+  });
+
+  document.querySelectorAll("#tab-dzis .os-dnia .btn-gpx").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = parseInt(btn.dataset.idx);
+      const day = APP.currentPlan.dni[APP.currentDayIndex];
+      const outdoor = day.items[idx];
+      if (outdoor) dzisGenerujGPX(outdoor);
+    });
+  });
+
+  // Zwijane sekcje (ciekawostki, przyroda)
+  document.querySelectorAll("#tab-dzis [data-toggle]").forEach(header => {
     header.addEventListener("click", () => {
       const targetId = header.dataset.toggle;
       const body = document.getElementById(targetId);
