@@ -20,8 +20,8 @@ async function appInit() {
   if (savedTheme) {
     APP.theme = savedTheme;
   } else {
-    // Użyj preferencji systemowych
-    APP.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    // Domyślny motyw jasny (mobilny Wanderlog)
+    APP.theme = "light";
   }
   document.body.classList.toggle("dark", APP.theme === "dark");
 

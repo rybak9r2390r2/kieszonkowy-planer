@@ -1,4 +1,4 @@
-// widok-pamietaj.js — zakładka „Pamiętaj" (Do dopięcia, Listy, Bilety, Noclegi, Rezerwacje)
+// widok-pamietaj.js — zakładka „Pamiętaj" v2 (zero emoji, pamFiltruj, komunikat „Wszystko ogarnięte")
 "use strict";
 
 // Renderuj zakładkę „Pamiętaj"
@@ -8,28 +8,43 @@ function pamietajRender() {
     return;
   }
 
+  // Sprawdź, czy wszystkie 5 sekcji są puste po odfiltrowaniu
+  const hasFiltered = pamFiltruj(APP.currentPlan.pamietaj || []).length > 0;
+  const hasListy = APP.currentPlan.listy && APP.currentPlan.listy.length > 0;
+  const hasBilety = APP.currentPlan.bilety && APP.currentPlan.bilety.length > 0;
+  const hasNoclegi = APP.currentPlan.noclegi && APP.currentPlan.noclegi.length > 0;
+  const hasRezerwacje = APP.currentPlan.rezerwacje && APP.currentPlan.rezerwacje.length > 0;
+
+  if (!hasFiltered && !hasListy && !hasBilety && !hasNoclegi && !hasRezerwacje) {
+    document.getElementById("tab-pamietaj").innerHTML = `
+      <div class="pam-empty">
+        <div class="pam-empty-icon">${ikona("check", 48)}</div>
+        <div class="pam-empty-title">Wszystko ogarnięte</div>
+        <div class="pam-empty-desc">Brak wpisanych hoteli, biletów i list w tym planie</div>
+      </div>
+    `;
+    return;
+  }
+
   const html = `
-    <div class="container">
-      ${pamietajSekcjaDoPiecia()}
-      ${pamietajSekcjaListy()}
-      ${pamietajSekcjaBilety()}
-      ${pamietajSekcjaNoclegi()}
-      ${pamietajSekcjaRezerwacje()}
-    </div>
+    ${pamietajSekcjaDoPiecia()}
+    ${pamietajSekcjaListy()}
+    ${pamietajSekcjaBilety()}
+    ${pamietajSekcjaNoclegi()}
+    ${pamietajSekcjaRezerwacje()}
   `;
 
   document.getElementById("tab-pamietaj").innerHTML = html;
   pamietajNasluchy();
 }
 
-// Sekcja „Do dopięcia" (pamietaj)
+// Sekcja „Do dopięcia" (pamietaj, odfiltrowane)
 function pamietajSekcjaDoPiecia() {
-  if (!APP.currentPlan.pamietaj || APP.currentPlan.pamietaj.length === 0) {
-    return "";
-  }
+  const filtered = pamFiltruj(APP.currentPlan.pamietaj || []);
+  if (filtered.length === 0) return "";
 
   // Sortuj: odhaczone na dół, pilne na górze
-  const sorted = [...APP.currentPlan.pamietaj].sort((a, b) => {
+  const sorted = [...filtered].sort((a, b) => {
     const aDone = APP.doneIds.has(a.id);
     const bDone = APP.doneIds.has(b.id);
     if (aDone !== bDone) return aDone ? 1 : -1;
@@ -114,13 +129,13 @@ function pamietajSekcjaBilety() {
   const html = APP.currentPlan.bilety.map(bilet => {
     const start = bilet.start ? new Date(bilet.start + "T12:00:00") : null;
     const wazn = bilet.wazn ? new Date(bilet.wazn + "T12:00:00") : null;
-    const wymStatus = bilet.wym ? "⚠️ Wymień voucher przed użyciem" : "";
+    const wymStatus = bilet.wym ? `${ikona("alert", 16)} Wymień voucher przed użyciem` : "";
     const startTxt = start ? start.toLocaleDateString("pl-PL", { day: "numeric", month: "long" }) : "bez dnia startu";
 
     return `
       <div class="bilet-item">
         <div class="bilet-header">
-          <div class="bilet-name">🎫 ${bilet.name}</div>
+          <div class="bilet-name">${ikona("ticket", 18)} ${bilet.name}</div>
           ${bilet.costTxt ? `<div class="bilet-cost">${bilet.costTxt}</div>` : ""}
         </div>
         <div class="bilet-info">
@@ -151,8 +166,8 @@ function pamietajSekcjaNoclegi() {
     const cout = new Date(nocleg.cout + "T12:00:00");
     const cinTxt = nocleg.cinFrom && nocleg.cinTo ? `${nocleg.cinFrom}–${nocleg.cinTo}` : nocleg.cinFrom || "15:00";
     const coutTxt = nocleg.coutTime || "11:00";
-    const bfTxt = nocleg.bf === "tak" && nocleg.bfFrom && nocleg.bfTo ? `🍳 Śniadanie: ${nocleg.bfFrom}–${nocleg.bfTo}` : nocleg.bf === "nie" ? "Bez śniadania" : "";
-    const cxlTxt = nocleg.cxl ? `⚠️ Bezpłatne anulowanie do ${new Date(nocleg.cxl.d + "T12:00:00").toLocaleDateString("pl-PL", { day: "numeric", month: "long" })} ${nocleg.cxl.t}` : "";
+    const bfTxt = nocleg.bf === "tak" && nocleg.bfFrom && nocleg.bfTo ? `Śniadanie: ${nocleg.bfFrom}–${nocleg.bfTo}` : nocleg.bf === "nie" ? "Bez śniadania" : "";
+    const cxlTxt = nocleg.cxl ? `${ikona("alert", 16)} Bezpłatne anulowanie do ${new Date(nocleg.cxl.d + "T12:00:00").toLocaleDateString("pl-PL", { day: "numeric", month: "long" })} ${nocleg.cxl.t}` : "";
 
     const hasLoc = nocleg.loc && (nocleg.loc.n || nocleg.loc.a);
     const hasAddr = nocleg.addr;
@@ -160,7 +175,7 @@ function pamietajSekcjaNoclegi() {
     return `
       <div class="nocleg-item">
         <div class="nocleg-header">
-          <div class="nocleg-name">🏨 ${nocleg.name}</div>
+          <div class="nocleg-name">${ikona("bed", 18)} ${nocleg.name}</div>
           <div class="nocleg-city">${nocleg.city}</div>
         </div>
         <div class="nocleg-info">
@@ -171,8 +186,8 @@ function pamietajSekcjaNoclegi() {
           ${nocleg.note ? `<div class="nocleg-note">${nocleg.note}</div>` : ""}
         </div>
         <div class="nocleg-actions">
-          ${nocleg.ll ? `<button class="btn-action btn-prowadz-nocleg" data-ll="${nocleg.ll.join(",")}" data-name="${nocleg.name}">🗺️ Prowadź</button>` : ""}
-          ${hasLoc || hasAddr ? `<button class="btn-action btn-pokaz-nocleg" data-idx="${idx}">🪧 Pokaż</button>` : ""}
+          ${nocleg.ll ? `<button class="btn-prowadz-nocleg" data-ll="${nocleg.ll.join(",")}" data-name="${nocleg.name}">${ikona("nav", 16)} Prowadź</button>` : ""}
+          ${hasLoc || hasAddr ? `<button class="btn-pokaz-nocleg" data-idx="${idx}">${ikona("eye", 16)} Pokaż</button>` : ""}
         </div>
       </div>
     `;
@@ -194,7 +209,7 @@ function pamietajSekcjaRezerwacje() {
 
   const html = APP.currentPlan.rezerwacje.map(rez => {
     const date = rez.date ? new Date(rez.date + "T12:00:00") : null;
-    const icon = rez.type === "flight" ? "✈️" : rez.type === "train" ? "🚂" : "🚢";
+    const icon = rez.type === "flight" ? ikona("plane", 32) : rez.type === "train" ? ikona("train", 32) : ikona("plane", 32);
     const dateTxt = date ? date.toLocaleDateString("pl-PL", { weekday: "short", day: "numeric", month: "long" }) : "bez daty";
 
     return `
@@ -207,7 +222,7 @@ function pamietajSekcjaRezerwacje() {
             ${rez.no ? `<div class="rez-no">Numer: ${rez.no}</div>` : ""}
           </div>
         </div>
-        ${rez.conf ? `<button class="btn-action btn-kopiuj-conf" data-conf="${rez.conf}">📋 Kopiuj rezerwację: ${rez.conf}</button>` : ""}
+        ${rez.conf ? `<button class="btn-action btn-kopiuj-conf" data-conf="${rez.conf}">${ikona("copy", 16)} Kopiuj rezerwację: ${rez.conf}</button>` : ""}
       </div>
     `;
   }).join("");

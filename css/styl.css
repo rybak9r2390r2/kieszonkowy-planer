@@ -1,4 +1,4 @@
-/* styl.css — Kieszonkowy Planer (Etap 1) */
+/* styl.css — Kieszonkowy Planer v2 — styl mobilnego Wanderloga */
 
 /* Reset i podstawy */
 * {
@@ -8,35 +8,57 @@
 }
 
 :root {
-  /* Kolory jasne */
+  /* Kolory jasne (mobilny Wanderlog) */
   --bg: #FFFFFF;
-  --bg-secondary: #F8F9FA;
-  --text: #212529;
-  --text-secondary: #6C757D;
-  --border: #DEE2E6;
+  --bg-card: #F3F4F6;
+  --text: #111827;
+  --text-secondary: #6B7280;
+  --border: #D1D5DB;
   --primary: #3F52E3;
   --primary-light: #EBEDFC;
   --danger: #D9480F;
   --danger-light: #FFF4E6;
-  --success: #2F9E44;
+  --success: #129460;
+  --success-light: #E8F8F2;
   --tab-active: #3F52E3;
-  --tab-inactive: #6C757D;
+  --tab-inactive: #6B7280;
+
+  /* Kolory kółek (Wanderlog) */
+  --hotel-bg: #E2DAEF;
+  --hotel-fg: #7045AF;
+  --ticket-bg: #E8F8F2;
+  --ticket-fg: #129460;
+  --alert-bg: #FFF4E6;
+  --alert-fg: #D9480F;
+  --plane-bg: #D6EAF8;
+  --plane-fg: #3498DB;
 }
 
 body.dark {
   /* Kolory ciemne */
-  --bg: #1A1A1A;
-  --bg-secondary: #2D2D2D;
-  --text: #E9ECEF;
-  --text-secondary: #ADB5BD;
-  --border: #495057;
+  --bg: #121212;
+  --bg-card: #1E1F22;
+  --text: #F3F4F6;
+  --text-secondary: #9CA3AF;
+  --border: #374151;
   --primary: #5B6FF5;
   --primary-light: #2A3366;
   --danger: #FF6B35;
   --danger-light: #4D2819;
   --success: #51CF66;
+  --success-light: #1E3A2F;
   --tab-active: #5B6FF5;
-  --tab-inactive: #ADB5BD;
+  --tab-inactive: #9CA3AF;
+
+  /* Kolory kółek ciemne */
+  --hotel-bg: #3A2F4D;
+  --hotel-fg: #B89EDB;
+  --ticket-bg: #1E3A2F;
+  --ticket-fg: #51CF66;
+  --alert-bg: #4D2819;
+  --alert-fg: #FF6B35;
+  --plane-bg: #1E3A4D;
+  --plane-fg: #60A5FA;
 }
 
 body {
@@ -45,7 +67,7 @@ body {
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
-  padding-bottom: 56px; /* wysokość dolnego paska */
+  padding-bottom: 56px;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
@@ -61,7 +83,7 @@ body {
   padding: 16px;
 }
 
-/* Górny pasek (nagłówek) */
+/* Górny pasek */
 .top-bar {
   position: sticky;
   top: 0;
@@ -69,12 +91,12 @@ body {
   right: 0;
   height: 56px;
   background: var(--bg);
-  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 16px;
   z-index: 100;
+  border-bottom: 1px solid var(--border);
 }
 
 .top-bar-title {
@@ -90,7 +112,6 @@ body {
   border-radius: 8px;
   background: transparent;
   color: var(--text);
-  font-size: 20px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -98,7 +119,11 @@ body {
 }
 
 .btn-settings:hover {
-  background: var(--bg-secondary);
+  background: var(--bg-card);
+}
+
+.btn-settings svg {
+  display: block;
 }
 
 /* Dolny pasek zakładek */
@@ -137,13 +162,21 @@ body {
 }
 
 .tab-icon {
-  font-size: 24px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tab-icon svg {
+  display: block;
 }
 
 /* Zakładki */
 .tab-content {
   min-height: calc(100vh - 56px - 56px);
-  padding: 16px;
+  padding: 0;
 }
 
 /* Ekran "Brak danych" */
@@ -170,10 +203,13 @@ body {
 }
 
 .btn-primary {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: 12px 24px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--primary);
   color: #FFFFFF;
   font-size: 16px;
@@ -186,7 +222,7 @@ body {
   opacity: 0.9;
 }
 
-/* Modal (okno ustawień) */
+/* Modal */
 .modal {
   position: fixed;
   top: 0;
@@ -265,18 +301,21 @@ body {
   height: 48px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: var(--bg-secondary);
+  background: var(--bg-card);
   color: var(--text);
   font-size: 16px;
   padding: 0 12px;
 }
 
 .btn-import {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: 12px 24px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-secondary);
+  border-radius: 12px;
+  background: var(--bg-card);
   color: var(--text);
   font-size: 16px;
   font-weight: 500;
@@ -286,6 +325,10 @@ body {
 
 .btn-import:hover {
   background: var(--border);
+}
+
+.btn-import svg {
+  display: block;
 }
 
 .plans-list {
@@ -300,8 +343,8 @@ body {
   align-items: center;
   padding: 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-secondary);
+  border-radius: 12px;
+  background: var(--bg-card);
   cursor: pointer;
 }
 
@@ -361,122 +404,231 @@ body {
   border-top: 1px solid var(--border);
 }
 
-/* Przyciski min. 48 × 48 px (Android touch target) */
+/* Przyciski min. 48 × 48 px */
 button {
   min-height: 48px;
   min-width: 48px;
 }
 
-/* Wysokość głównego widoku (bez górnego i dolnego paska) */
-.main-view {
-  min-height: calc(100vh - 112px);
-}
+/* === ZAKŁADKA "DZIŚ" === */
 
-/* === ETAP 2: Zakładka "Dziś" === */
-
-/* Górny pasek nawigacji dnia */
-.day-nav {
+/* Poziomy pasek dni (pigułki) */
+.day-strip {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  gap: 8px;
   padding: 12px 16px;
   background: var(--bg);
-  border-bottom: 1px solid var(--border);
-  gap: 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 
-.day-nav-btn {
-  min-width: 48px;
-  height: 48px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--bg-secondary);
-  color: var(--text);
-  font-size: 20px;
-  cursor: pointer;
+.day-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.day-pill {
   display: flex;
   align-items: center;
-  justify-content: center;
-}
-
-.day-nav-btn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.day-nav-btn:not(:disabled):hover {
-  background: var(--border);
-}
-
-.day-nav-label {
-  flex: 1;
-  height: 48px;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font-size: 18px;
-  font-weight: 700;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
-  text-align: center;
+  flex-shrink: 0;
 }
 
+.day-pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.day-pill.active {
+  background: var(--day-color, var(--primary));
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.day-pill.active .day-pill-dot {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* Podtytuł dnia */
 .day-subtitle {
-  padding: 8px 16px;
+  padding: 12px 16px;
   font-size: 14px;
   color: var(--text-secondary);
   text-align: center;
-  border-bottom: 1px solid var(--border);
+  background: var(--bg);
 }
 
-/* Ramka "Pamiętaj dziś" */
-.ramka-pamietaj {
-  margin: 16px 0;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--bg-secondary);
+/* Kompaktowe paski na górze dnia */
+.top-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  margin: 0 16px 8px;
+  background: var(--bg-card);
+  border-radius: 10px;
 }
 
-.ramka-title {
+.top-strip-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.top-strip-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   font-size: 16px;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 12px;
 }
 
-.pamietaj-item {
-  padding: 8px 0;
+.top-strip-icon.hotel {
+  background: var(--hotel-bg);
+  color: var(--hotel-fg);
+}
+
+.top-strip-icon.ticket {
+  background: var(--ticket-bg);
+  color: var(--ticket-fg);
+}
+
+.top-strip-icon.alert {
+  background: var(--alert-bg);
+  color: var(--alert-fg);
+}
+
+.top-strip-icon.plane {
+  background: var(--plane-bg);
+  color: var(--plane-fg);
+}
+
+.top-strip-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  stroke: currentColor;
+  fill: none;
+}
+
+.top-strip-text {
   font-size: 14px;
   color: var(--text);
-  line-height: 1.5;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.pamietaj-item.warn {
+.top-strip-text.warn {
   color: var(--danger);
   font-weight: 600;
 }
 
-/* Oś dnia */
+.top-strip-right {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* Oś czasu miejsc (z pinezką-łezką SVG) */
 .os-dnia {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  margin: 16px 0;
+  padding: 0 16px 16px;
+  position: relative;
+  counter-reset: place-counter;
 }
 
-/* Karty */
+/* Linia przerywana między kartami */
+.os-dnia::before {
+  content: "";
+  position: absolute;
+  left: 29px;
+  top: 60px;
+  bottom: 60px;
+  width: 1.5px;
+  border-left: 1.5px dashed var(--border);
+  z-index: 0;
+}
+
+/* Karty miejsc */
 .karta {
-  padding: 16px;
-  border: 1px solid var(--border);
+  padding: 14px;
+  padding-left: 60px;
   border-radius: 12px;
-  background: var(--bg);
+  background: var(--bg-card);
+  position: relative;
+  border: none;
+}
+
+.karta-place {
+  counter-increment: place-counter;
+}
+
+/* Pinezka-łezka SVG (26×34 px) z białym numerem — kolor z var(--day-color) */
+.karta-place::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  width: 26px;
+  height: 34px;
+  background: var(--day-color, #46cdcf);
+  mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34"><path d="M13 0C5.8 0 0 5.8 0 13c0 10 13 21 13 21s13-11 13-21C26 5.8 20.2 0 13 0z"/></svg>');
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34"><path d="M13 0C5.8 0 0 5.8 0 13c0 10 13 21 13 21s13-11 13-21C26 5.8 20.2 0 13 0z"/></svg>');
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  z-index: 1;
+}
+
+.karta-place::after {
+  content: counter(place-counter);
+  position: absolute;
+  left: 16px;
+  top: 18px;
+  width: 26px;
+  text-align: center;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .karta-time {
-  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  line-height: 1;
+  font-size: 12px;
   font-weight: 600;
   color: var(--primary);
-  margin-bottom: 8px;
+  background: var(--primary-light);
+  padding: 0 12px;
+  border-radius: 999px;
+  margin: 0;
 }
 
 .karta-name {
@@ -501,16 +653,79 @@ button {
 
 .karta-actions {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
-  flex-wrap: wrap;
+}
+
+/* Przycisk "Prowadź" — kolorowe wypełnienie (główna akcja) */
+.btn-prowadz {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-prowadz:hover {
+  opacity: 0.9;
+}
+
+.btn-prowadz svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Przycisk "Pokaż" — czysty obrys (akcja drugorzędna) */
+.btn-pokaz {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-pokaz:hover {
+  background: var(--bg-card);
+}
+
+.btn-pokaz svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .btn-action {
   padding: 8px 16px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-secondary);
+  border-radius: 999px;
+  background: var(--bg-card);
   color: var(--text);
   font-size: 14px;
   font-weight: 500;
@@ -518,7 +733,7 @@ button {
   min-height: 40px;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .btn-action:hover {
@@ -526,6 +741,15 @@ button {
 }
 
 /* Karta przejazdu */
+.karta-transit {
+  padding-left: 14px;
+}
+
+.karta-transit::before,
+.karta-transit::after {
+  display: none;
+}
+
 .karta-transit-header {
   display: flex;
   align-items: center;
@@ -578,6 +802,15 @@ button {
 }
 
 /* Karta outdoor */
+.karta-outdoor {
+  padding-left: 14px;
+}
+
+.karta-outdoor::before,
+.karta-outdoor::after {
+  display: none;
+}
+
 .karta-outdoor-header {
   display: flex;
   align-items: center;
@@ -598,20 +831,29 @@ button {
   margin-top: 12px;
 }
 
-/* Karta notatki */
+/* Karta notatki (prosty, lekki dymek) */
 .karta-note {
+  padding: 10px 14px;
+  padding-left: 14px;
   font-size: 14px;
-  color: var(--text);
+  color: var(--text-secondary);
   line-height: 1.6;
-  background: var(--bg-secondary);
-  border-left: 4px solid var(--text-secondary);
+  background: var(--bg-card);
+  border-radius: 10px;
+  border: none;
+}
+
+.karta-note::before,
+.karta-note::after {
+  display: none;
 }
 
 /* Zwijane sekcje */
 .sekcja-zwijana {
-  margin: 24px 0;
-  border-top: 1px solid var(--border);
-  padding-top: 16px;
+  margin: 16px;
+  padding: 16px;
+  background: var(--bg-card);
+  border-radius: 12px;
 }
 
 .sekcja-header {
@@ -627,9 +869,8 @@ button {
 
 .sekcja-body {
   margin-top: 12px;
-  padding: 12px;
-  background: var(--bg-secondary);
-  border-radius: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
 
 .ciekawostka-item, .przyroda-item {
@@ -637,6 +878,13 @@ button {
   font-size: 14px;
   color: var(--text);
   line-height: 1.5;
+}
+
+.ciekawostka-item small, .przyroda-item small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 12px;
+  margin-top: 2px;
 }
 
 /* Modal "Pokaż" (pełnoekranowy) */
@@ -698,7 +946,7 @@ button {
   line-height: 1.5;
 }
 
-/* Toast (krótka wiadomość) */
+/* Toast */
 .toast {
   position: fixed;
   bottom: 72px;
@@ -735,8 +983,8 @@ button {
 .day-picker-item {
   padding: 16px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-secondary);
+  border-radius: 12px;
+  background: var(--bg-card);
   cursor: pointer;
   font-size: 16px;
   color: var(--text);
@@ -752,11 +1000,11 @@ button {
   font-weight: 600;
 }
 
-/* === ETAP 3: Zakładka "Pamiętaj" === */
+/* === ZAKŁADKA "PAMIĘTAJ" === */
 
-/* Sekcje */
 .pam-sekcja {
   margin-bottom: 32px;
+  padding: 0 16px;
 }
 
 .pam-sekcja-title {
@@ -768,20 +1016,47 @@ button {
   border-bottom: 2px solid var(--border);
 }
 
+/* Komunikat "Wszystko ogarnięte" */
+.pam-empty {
+  padding: 48px 24px;
+  text-align: center;
+  background: var(--bg-card);
+  border-radius: 12px;
+  margin: 0 16px;
+}
+
+.pam-empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.pam-empty-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.pam-empty-desc {
+  font-size: 16px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
 /* Do dopięcia */
 .pam-item {
   display: flex;
   align-items: flex-start;
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--border);
   border-radius: 12px;
-  background: var(--bg);
+  background: var(--bg-card);
   margin-bottom: 12px;
+  border: none;
 }
 
 .pam-item.warn {
-  border-color: var(--danger);
+  border-left: 4px solid var(--danger);
   background: var(--danger-light);
 }
 
@@ -873,10 +1148,10 @@ button {
   align-items: center;
   gap: 12px;
   padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
+  border-radius: 12px;
+  background: var(--bg-card);
   margin-bottom: 8px;
+  border: none;
 }
 
 .lista-item.done {
@@ -895,10 +1170,10 @@ button {
 /* Bilety okresowe */
 .bilet-item {
   padding: 16px;
-  border: 1px solid var(--border);
   border-radius: 12px;
-  background: var(--bg);
+  background: var(--bg-card);
   margin-bottom: 12px;
+  border: none;
 }
 
 .bilet-header {
@@ -939,10 +1214,10 @@ button {
 /* Noclegi */
 .nocleg-item {
   padding: 16px;
-  border: 1px solid var(--border);
   border-radius: 12px;
-  background: var(--bg);
+  background: var(--bg-card);
   margin-bottom: 12px;
+  border: none;
 }
 
 .nocleg-header {
@@ -990,13 +1265,51 @@ button {
   flex-wrap: wrap;
 }
 
+.btn-prowadz-nocleg {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-prowadz-nocleg:hover {
+  opacity: 0.9;
+}
+
+.btn-pokaz-nocleg {
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-pokaz-nocleg:hover {
+  background: var(--bg-card);
+}
+
 /* Rezerwacje */
 .rez-item {
   padding: 16px;
-  border: 1px solid var(--border);
   border-radius: 12px;
-  background: var(--bg);
+  background: var(--bg-card);
   margin-bottom: 12px;
+  border: none;
 }
 
 .rez-header {
@@ -1029,21 +1342,20 @@ button {
   font-weight: 500;
 }
 
-/* === ETAP 4: Zakładka "Trasy" === */
+/* === ZAKŁADKA "TRASY" === */
 
-/* Filtr pigułkowy */
 .trasy-filtr {
   display: flex;
   gap: 8px;
-  margin-bottom: 24px;
+  margin: 16px;
   flex-wrap: wrap;
 }
 
 .filtr-btn {
   padding: 8px 16px;
   border: 1px solid var(--border);
-  border-radius: 20px;
-  background: var(--bg-secondary);
+  border-radius: 999px;
+  background: var(--bg-card);
   color: var(--text);
   font-size: 14px;
   font-weight: 500;
@@ -1062,9 +1374,9 @@ button {
   font-weight: 600;
 }
 
-/* Dzień z trasami */
 .trasy-dzien {
   margin-bottom: 32px;
+  padding: 0 16px;
 }
 
 .trasy-dzien-header {
@@ -1076,13 +1388,12 @@ button {
   border-bottom: 2px solid var(--border);
 }
 
-/* Karty tras */
 .trasy-karta {
   padding: 16px;
-  border: 1px solid var(--border);
   border-radius: 12px;
-  background: var(--bg);
+  background: var(--bg-card);
   margin-bottom: 12px;
+  border: none;
 }
 
 .trasy-transit-header, .trasy-outdoor-header {
@@ -1114,12 +1425,11 @@ button {
   border-top: 1px solid var(--border);
 }
 
-/* Profil wysokości */
 .trasy-profil {
   margin: 12px 0;
   padding: 12px;
-  background: var(--bg-secondary);
-  border-radius: 8px;
+  background: var(--bg);
+  border-radius: 10px;
   display: flex;
   justify-content: center;
 }
@@ -1128,7 +1438,6 @@ button {
   display: block;
 }
 
-/* Przycisk GPX dnia */
 .btn-gpx-dzien {
   width: 100%;
   margin-top: 16px;
@@ -1147,6 +1456,3 @@ button {
   background: var(--primary);
   color: #FFFFFF;
 }
-
-
-

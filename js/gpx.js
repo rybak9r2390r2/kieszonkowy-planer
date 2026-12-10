@@ -87,7 +87,7 @@ ${trksegs}
   linkiToast(`Pobrano GPX dnia (${outdoorItems.length} tras)`);
 }
 
-// Narysuj mini-profil wysokości SVG z pts
+// Narysuj mini-profil wysokości SVG z pts (z podpisem min → max)
 function gpxProfilSVG(pts, width = 200, height = 60) {
   if (!pts || pts.length < 2) return "";
 
@@ -102,19 +102,25 @@ function gpxProfilSVG(pts, width = 200, height = 60) {
 
   if (rangeEle === 0) return ""; // Płaski teren
 
-  // Mapuj punkty na współrzędne SVG (z marginesem 4 px góra/dół)
-  const margin = 4;
-  const drawHeight = height - 2 * margin;
+  // Mapuj punkty na współrzędne SVG (z marginesem 4 px góra/dół + 16 px dół na podpis)
+  const marginTop = 4;
+  const marginBottom = 20;
+  const drawHeight = height - marginTop - marginBottom;
 
   const points = ptsWithEle.map((pt, i) => {
     const x = (i / (ptsWithEle.length - 1)) * width;
-    const y = margin + drawHeight - ((pt[2] - minEle) / rangeEle) * drawHeight;
+    const y = marginTop + drawHeight - ((pt[2] - minEle) / rangeEle) * drawHeight;
     return `${x},${y}`;
   }).join(" ");
+
+  // Podpis min → max pod wykresem
+  const labelY = height - 4;
+  const labelText = `${Math.round(minEle)} m → ${Math.round(maxEle)} m`;
 
   return `
     <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="profil-svg">
       <polyline points="${points}" fill="none" stroke="#3F52E3" stroke-width="2" />
+      <text x="${width / 2}" y="${labelY}" text-anchor="middle" font-size="10" fill="var(--text-secondary)">${labelText}</text>
     </svg>
   `;
 }

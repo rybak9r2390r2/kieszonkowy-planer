@@ -1,4 +1,4 @@
-// widok-dzis.js — zakładka „Dziś" (górny pasek dnia, ramka „Pamiętaj dziś", oś dnia, modal „Pokaż")
+// widok-dzis.js — zakładka „Dziś" v2 (pasek pigułek, kompaktowe paski, pinezka-łezka SVG)
 "use strict";
 
 // Renderuj zakładkę „Dziś"
@@ -14,45 +14,107 @@ function dzisRender() {
     return;
   }
 
+  // Ustaw kolor dnia w CSS (dla pinezki-łezki)
+  document.body.setAttribute("data-day-color", day.color || "#3F52E3");
+  document.documentElement.style.setProperty("--day-color", day.color || "#3F52E3");
+
   const html = `
-    ${dzisGornyPasek(day)}
-    <div class="container">
-      ${dzisRamkaPamietaj(day)}
-      ${dzisOsDnia(day)}
-      ${dzisCiekawostkiSekcja(day)}
-      ${dzisPrzyrodaSekcja(day)}
-    </div>
+    ${dzisPasekPigulek()}
+    ${day.subtitle ? `<div class="day-subtitle">${day.subtitle}</div>` : ""}
+    ${dzisKompaktowePaski(day)}
+    ${dzisOsDnia(day)}
+    ${dzisCiekawostkiSekcja(day)}
+    ${dzisPrzyrodaSekcja(day)}
   `;
 
   document.getElementById("tab-dzis").innerHTML = html;
 
   // Podepnij nasłuchy
   dzisNasluchy();
+
+  // Przewiń pasek pigułek do aktywnej
+  dzisPrzewinPasek();
 }
 
-// Górny pasek nawigacji dnia
-function dzisGornyPasek(day) {
-  const dayNames = ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "Sb"];
-  const date = new Date(day.date + "T12:00:00");
-  const dayName = dayNames[date.getDay()];
-  const dayMonth = `${date.getDate()}.${String(date.getMonth() + 1).padStart(2, "0")}`;
+// Poziomy pasek pigułek dni
+function dzisPasekPigulek() {
+  const pills = APP.currentPlan.dni.map((d, i) => {
+    const date = new Date(d.date + "T12:00:00");
+    const dayNames = ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "Sb"];
+    const dayName = dayNames[date.getDay()];
+    const dayMonth = `${date.getDate()}.${String(date.getMonth() + 1).padStart(2, "0")}`;
+    const active = i === APP.currentDayIndex ? "active" : "";
+    const color = d.color || "#3F52E3";
 
-  const canPrev = APP.currentDayIndex > 0;
-  const canNext = APP.currentDayIndex < APP.currentPlan.dni.length - 1;
+    return `
+      <div class="day-pill ${active}" data-index="${i}" style="--day-color: ${color}">
+        <span class="day-pill-dot" style="background: ${active ? "rgba(255,255,255,0.5)" : color}"></span>
+        <span>${dayName}, ${dayMonth}</span>
+      </div>
+    `;
+  }).join("");
 
-  return `
-    <div class="day-nav">
-      <button class="day-nav-btn" id="btn-day-prev" ${!canPrev ? "disabled" : ""}>←</button>
-      <button class="day-nav-label" id="btn-day-picker">${dayName}, ${dayMonth}</button>
-      <button class="day-nav-btn" id="btn-day-next" ${!canNext ? "disabled" : ""}>→</button>
-    </div>
-    ${day.subtitle ? `<div class="day-subtitle">${day.subtitle}</div>` : ""}
-  `;
+  return `<div class="day-strip" id="day-strip">${pills}</div>`;
 }
 
-// Ramka „Pamiętaj dziś"
-function dzisRamkaPamietaj(day) {
-  const items = [];
+// Przewiń pasek pigułek do aktywnej (automatycznie na środek)
+function dzisPrzewinPasek() {
+  setTimeout(() => {
+    const strip = document.getElementById("day-strip");
+    const activePill = strip?.querySelector(".day-pill.active");
+    if (strip && activePill) {
+      const stripWidth = strip.offsetWidth;
+      const pillLeft = activePill.offsetLeft;
+      const pillWidth = activePill.offsetWidth;
+      strip.scrollLeft = pillLeft - stripWidth / 2 + pillWidth / 2;
+    }
+  }, 50);
+}
+
+// Kompaktowe paski na górze dnia
+function dzisKompaktowePaski(day) {
+  const strips = [];
+
+  // Hotel (zameldowanie/wymeldowanie)
+  if (APP.currentPlan.noclegi) {
+    for (const nocleg of APP.currentPlan.noclegi) {
+      if (nocleg.cin === day.date) {
+        const cinTxt = nocleg.cinFrom && nocleg.cinTo ? `${nocleg.cinFrom}–${nocleg.cinTo}` : nocleg.cinFrom || "15:00";
+        strips.push(`
+          <div class="top-strip">
+            <div class="top-strip-left">
+              <div class="top-strip-icon hotel">${ikona("bed", 16)}</div>
+              <div class="top-strip-text">Zameldowanie: ${nocleg.name}</div>
+            </div>
+            <div class="top-strip-right">${cinTxt}</div>
+          </div>
+        `);
+      }
+      if (nocleg.cout === day.date) {
+        const coutTxt = nocleg.coutTime || "11:00";
+        strips.push(`
+          <div class="top-strip">
+            <div class="top-strip-left">
+              <div class="top-strip-icon hotel">${ikona("bed", 16)}</div>
+              <div class="top-strip-text">Wymeldowanie: ${nocleg.name}</div>
+            </div>
+            <div class="top-strip-right">${coutTxt}</div>
+          </div>
+        `);
+      }
+      // Śniadanie dzisiejszego hotelu
+      if (day.date > nocleg.cin && day.date <= nocleg.cout && nocleg.bf === "tak" && nocleg.bfFrom && nocleg.bfTo) {
+        strips.push(`
+          <div class="top-strip">
+            <div class="top-strip-left">
+              <div class="top-strip-icon hotel">${ikona("bed", 16)}</div>
+              <div class="top-strip-text">Śniadanie: ${nocleg.bfFrom}–${nocleg.bfTo}</div>
+            </div>
+          </div>
+        `);
+      }
+    }
+  }
 
   // Aktywny bilet okresowy
   if (APP.currentPlan.bilety) {
@@ -60,60 +122,43 @@ function dzisRamkaPamietaj(day) {
       const start = new Date(bilet.start + "T12:00:00");
       const daysSinceStart = Math.floor((new Date(day.date + "T12:00:00") - start) / (1000 * 60 * 60 * 24));
       if (daysSinceStart >= 0 && daysSinceStart < bilet.days) {
-        items.push(`<div class="pamietaj-item">🎫 ${bilet.name} · dzień ${daysSinceStart + 1}/${bilet.days}</div>`);
+        strips.push(`
+          <div class="top-strip">
+            <div class="top-strip-left">
+              <div class="top-strip-icon ticket">${ikona("ticket", 16)}</div>
+              <div class="top-strip-text">${bilet.name}</div>
+            </div>
+            <div class="top-strip-right">dzień ${daysSinceStart + 1}/${bilet.days}</div>
+          </div>
+        `);
       }
     }
   }
 
-  // Zameldowanie/wymeldowanie
-  if (APP.currentPlan.noclegi) {
-    for (const nocleg of APP.currentPlan.noclegi) {
-      if (nocleg.cin === day.date) {
-        const cinTxt = nocleg.cinFrom && nocleg.cinTo ? `${nocleg.cinFrom}–${nocleg.cinTo}` : nocleg.cinFrom || "15:00";
-        items.push(`<div class="pamietaj-item">🏨 Zameldowanie: ${nocleg.name} · ${cinTxt}</div>`);
-      }
-      if (nocleg.cout === day.date) {
-        const coutTxt = nocleg.coutTime || "11:00";
-        items.push(`<div class="pamietaj-item">🏨 Wymeldowanie: ${nocleg.name} · ${coutTxt}</div>`);
-      }
-      // Śniadanie dzisiejszego hotelu
-      if (day.date > nocleg.cin && day.date <= nocleg.cout && nocleg.bf === "tak" && nocleg.bfFrom && nocleg.bfTo) {
-        items.push(`<div class="pamietaj-item">🍳 Śniadanie: ${nocleg.bfFrom}–${nocleg.bfTo}</div>`);
-      }
-    }
-  }
-
-  // Ostrzeżenia dnia
-  if (day.warns && day.warns.length > 0) {
-    for (const warn of day.warns) {
-      items.push(`<div class="pamietaj-item warn">⚠️ ${warn}</div>`);
-    }
-  }
-
-  // Pozycje z pamietaj na tę datę
+  // Pozycje z pamietaj na tę datę (odfiltrowane)
   if (APP.currentPlan.pamietaj) {
-    for (const pam of APP.currentPlan.pamietaj) {
-      if (pam.date === day.date) {
-        const icon = pam.warn ? "⚠️" : "📌";
-        items.push(`<div class="pamietaj-item ${pam.warn ? "warn" : ""}">${icon} ${pam.title}${pam.sub ? ` · ${pam.sub}` : ""}</div>`);
-      }
+    const filtered = pamFiltruj(APP.currentPlan.pamietaj.filter(p => p.date === day.date));
+    for (const pam of filtered) {
+      const iconClass = pam.warn ? "alert" : "ticket";
+      const textClass = pam.warn ? "warn" : "";
+      strips.push(`
+        <div class="top-strip">
+          <div class="top-strip-left">
+            <div class="top-strip-icon ${iconClass}">${ikona(pam.warn ? "alert" : "info", 16)}</div>
+            <div class="top-strip-text ${textClass}">${pam.title}${pam.sub ? ` · ${pam.sub}` : ""}</div>
+          </div>
+        </div>
+      `);
     }
   }
 
-  if (items.length === 0) return "";
-
-  return `
-    <div class="ramka-pamietaj">
-      <div class="ramka-title">Pamiętaj dziś</div>
-      ${items.join("")}
-    </div>
-  `;
+  return strips.join("");
 }
 
 // Oś dnia (items)
 function dzisOsDnia(day) {
   if (!day.items || day.items.length === 0) {
-    return "<p>Brak elementów na ten dzień</p>";
+    return "<div style='padding: 16px; text-align: center; color: var(--text-secondary);'>Brak elementów na ten dzień</div>";
   }
 
   const html = day.items.map((item, idx) => {
@@ -127,7 +172,7 @@ function dzisOsDnia(day) {
   return `<div class="os-dnia">${html}</div>`;
 }
 
-// Karta miejsca
+// Karta miejsca (z pinezką-łezką SVG i numerem)
 function dzisKartaMiejsce(item, idx) {
   const timeTxt = item.time && item.tend ? `${item.time}–${item.tend}` : item.time || "";
   const hasLoc = item.loc && (item.loc.n || item.loc.a);
@@ -135,15 +180,13 @@ function dzisKartaMiejsce(item, idx) {
 
   return `
     <div class="karta karta-place">
-      ${timeTxt ? `<div class="karta-time">${timeTxt}</div>` : ""}
-      <div class="karta-content">
-        <div class="karta-name">${item.name}</div>
-        ${item.addr ? `<div class="karta-addr">${item.addr}</div>` : ""}
-        ${item.note ? `<div class="karta-place-note">${item.note}</div>` : ""}
-      </div>
+      <div class="karta-name">${item.name}</div>
+      ${item.addr ? `<div class="karta-addr">${item.addr}</div>` : ""}
+      ${item.note ? `<div class="karta-place-note">${item.note}</div>` : ""}
       <div class="karta-actions">
-        ${item.ll ? `<button class="btn-action btn-prowadz" data-ll="${item.ll.join(",")}" data-name="${item.name}">🗺️ Prowadź</button>` : ""}
-        ${hasLoc || hasAddr ? `<button class="btn-action btn-pokaz" data-idx="${idx}">🪧 Pokaż</button>` : ""}
+        ${timeTxt ? `<span class="karta-time">${timeTxt}</span>` : ""}
+        ${item.ll ? `<button class="btn-prowadz" data-ll="${item.ll.join(",")}" data-name="${item.name}">${ikona("nav", 16)} Prowadź</button>` : ""}
+        ${hasLoc || hasAddr ? `<button class="btn-pokaz" data-idx="${idx}">${ikona("eye", 16)} Pokaż</button>` : ""}
       </div>
     </div>
   `;
@@ -151,6 +194,7 @@ function dzisKartaMiejsce(item, idx) {
 
 // Karta przejazdu (transit_group) — zwijana
 function dzisKartaPrzejazd(item, idx) {
+  const iconSvg = item.icon === "bus" ? ikona("bus", 32) : ikona("train", 32);
   const stopsHtml = item.stops ? item.stops.map(stop => {
     return `<div class="stop-item"><span class="stop-time">${stop.time}</span> ${stop.name}</div>`;
   }).join("") : "";
@@ -158,12 +202,12 @@ function dzisKartaPrzejazd(item, idx) {
   return `
     <div class="karta karta-transit">
       <div class="karta-transit-header" data-toggle="transit-${idx}">
-        <div class="karta-transit-icon">${item.icon === "bus" ? "🚌" : "🚂"}</div>
+        <div class="karta-transit-icon">${iconSvg}</div>
         <div class="karta-transit-info">
           <div class="karta-name">${item.title}</div>
           <div class="karta-summary">${item.summary}</div>
         </div>
-        <span class="toggle-icon">▼</span>
+        <span class="toggle-icon">${ikona("chevronDown", 12)}</span>
       </div>
       <div class="karta-transit-body hidden" id="transit-${idx}">
         ${stopsHtml}
@@ -175,20 +219,20 @@ function dzisKartaPrzejazd(item, idx) {
 
 // Karta outdoor (szlak/rower)
 function dzisKartaOutdoor(item, idx) {
-  const iconMode = item.mode === "trek" ? "🥾" : "🚴";
+  const iconSvg = item.mode === "trek" ? ikona("hike", 32) : ikona("bike", 32);
   const upDown = `↑ ${item.up} m · ↓ ${item.down} m`;
   const minTxt = item.min >= 60 ? `${Math.floor(item.min / 60)} h ${item.min % 60} min` : `${item.min} min`;
 
   return `
     <div class="karta karta-outdoor">
       <div class="karta-outdoor-header">
-        <span class="outdoor-icon">${iconMode}</span>
+        <span class="outdoor-icon">${iconSvg}</span>
         <div>
           <div class="karta-name">${item.from} → ${item.to}</div>
           <div class="karta-outdoor-params">${item.km} km · ${upDown} · ${minTxt}</div>
         </div>
       </div>
-      ${item.pts && item.pts.length > 0 ? `<div class="karta-outdoor-actions"><button class="btn-action btn-gpx" data-idx="${idx}">📍 Pobierz GPX</button></div>` : ""}
+      ${item.pts && item.pts.length > 0 ? `<div class="karta-outdoor-actions"><button class="btn-action btn-gpx" data-idx="${idx}">${ikona("download", 16)} Pobierz GPX</button></div>` : ""}
     </div>
   `;
 }
@@ -207,7 +251,10 @@ function dzisCiekawostkiSekcja(day) {
   if (!day.ciekawostki || day.ciekawostki.length === 0) return "";
 
   const html = day.ciekawostki.map(c => {
-    const icon = c.ic === "flag" ? "🚩" : c.ic === "star" ? "⭐" : "📌";
+    let icon = ikona("info", 14);
+    if (c.ic === "flag") icon = "🚩";
+    if (c.ic === "star") icon = "⭐";
+
     const tip = c.tip ? `<small>${c.tip}</small>` : "";
     return `<div class="ciekawostka-item">${icon} ${c.tx}${tip ? `<br>${tip}` : ""}</div>`;
   }).join("");
@@ -215,7 +262,7 @@ function dzisCiekawostkiSekcja(day) {
   return `
     <div class="sekcja-zwijana">
       <div class="sekcja-header" data-toggle="sekcja-ciekawostki">
-        Ciekawostki i święta <span class="toggle-icon">▼</span>
+        Ciekawostki i święta <span class="toggle-icon">${ikona("chevronDown", 12)}</span>
       </div>
       <div class="sekcja-body hidden" id="sekcja-ciekawostki">
         ${html}
@@ -230,13 +277,13 @@ function dzisPrzyrodaSekcja(day) {
 
   const html = day.przyroda.map(p => {
     const tip = p.tip ? `<small>${p.tip}</small>` : "";
-    return `<div class="przyroda-item">🦜 <strong>${p.name}</strong> <em>(${p.lat})</em>${tip ? `<br>${tip}` : ""}</div>`;
+    return `<div class="przyroda-item">${ikona("info", 14)} <strong>${p.name}</strong> <em>(${p.lat})</em>${tip ? `<br>${tip}` : ""}</div>`;
   }).join("");
 
   return `
     <div class="sekcja-zwijana">
       <div class="sekcja-header" data-toggle="sekcja-przyroda">
-        Przyroda dnia <span class="toggle-icon">▼</span>
+        Przyroda dnia <span class="toggle-icon">${ikona("chevronDown", 12)}</span>
       </div>
       <div class="sekcja-body hidden" id="sekcja-przyroda">
         ${html}
@@ -247,28 +294,52 @@ function dzisPrzyrodaSekcja(day) {
 
 // Podepnij nasłuchy
 function dzisNasluchy() {
-  // Nawigacja dni
-  const btnPrev = document.getElementById("btn-day-prev");
-  const btnNext = document.getElementById("btn-day-next");
-  const btnPicker = document.getElementById("btn-day-picker");
-
-  if (btnPrev) btnPrev.addEventListener("click", () => {
-    if (APP.currentDayIndex > 0) {
-      APP.currentDayIndex--;
-      dzisRender();
-    }
+  // Pigułki dni (klik)
+  document.querySelectorAll(".day-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      const idx = parseInt(pill.dataset.index);
+      if (idx !== APP.currentDayIndex) {
+        APP.currentDayIndex = idx;
+        dzisRender();
+      }
+    });
   });
 
-  if (btnNext) btnNext.addEventListener("click", () => {
-    if (APP.currentDayIndex < APP.currentPlan.dni.length - 1) {
-      APP.currentDayIndex++;
-      dzisRender();
-    }
-  });
+  // Gest swipe (lewo/prawo) na całej zakładce (z wykluczeniem paska dni)
+  const tabDzis = document.getElementById("tab-dzis");
+  if (tabDzis) {
+    let touchStartX = 0;
+    let touchStartY = 0;
 
-  if (btnPicker) btnPicker.addEventListener("click", () => {
-    dzisPokazListeDni();
-  });
+    tabDzis.addEventListener("touchstart", (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    });
+
+    tabDzis.addEventListener("touchend", (e) => {
+      // Ignoruj dotyk, jeśli zaczął się na pasku dni (żeby pasek był swobodnie przewijany)
+      if (e.target.closest("#day-strip")) return;
+
+      const touchEndX = e.changedTouches[0].clientX;
+      const touchEndY = e.changedTouches[0].clientY;
+      const deltaX = touchEndX - touchStartX;
+      const deltaY = touchEndY - touchStartY;
+
+      // Ignoruj gdy ruch jest bardziej pionowy
+      if (Math.abs(deltaY) > Math.abs(deltaX)) return;
+
+      // Próg 60 px w poziomie
+      if (deltaX > 60 && APP.currentDayIndex > 0) {
+        // Swipe w prawo → poprzedni dzień
+        APP.currentDayIndex--;
+        dzisRender();
+      } else if (deltaX < -60 && APP.currentDayIndex < APP.currentPlan.dni.length - 1) {
+        // Swipe w lewo → następny dzień
+        APP.currentDayIndex++;
+        dzisRender();
+      }
+    });
+  }
 
   // Przyciski „Prowadź"
   document.querySelectorAll(".btn-prowadz").forEach(btn => {
@@ -313,48 +384,43 @@ function dzisNasluchy() {
       const body = document.getElementById(targetId);
       if (body) {
         body.classList.toggle("hidden");
-        header.querySelector(".toggle-icon").textContent = body.classList.contains("hidden") ? "▼" : "▲";
+        const icon = header.querySelector(".toggle-icon");
+        if (icon) {
+          icon.innerHTML = body.classList.contains("hidden") ? ikona("chevronDown", 12) : ikona("chevronUp", 12);
+        }
       }
     });
   });
 }
 
-// Pokaż listę dni (szybki skok)
-function dzisPokazListeDni() {
-  const html = APP.currentPlan.dni.map((d, i) => {
-    const date = new Date(d.date + "T12:00:00");
-    const active = i === APP.currentDayIndex ? "active" : "";
-    return `<div class="day-picker-item ${active}" data-index="${i}">${date.toLocaleDateString("pl-PL", { weekday: "short", day: "numeric", month: "numeric" })} · ${d.city || d.subtitle || ""}</div>`;
-  }).join("");
-
-  const modal = document.createElement("div");
-  modal.className = "modal";
-  modal.innerHTML = `
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 class="modal-title">Wybierz dzień</h2>
-        <button class="btn-close" id="btn-close-day-picker">×</button>
-      </div>
-      <div class="day-picker-list">${html}</div>
-    </div>
-  `;
-
-  document.body.appendChild(modal);
-
-  document.getElementById("btn-close-day-picker").addEventListener("click", () => modal.remove());
-
-  document.querySelectorAll(".day-picker-item").forEach(item => {
-    item.addEventListener("click", () => {
-      APP.currentDayIndex = parseInt(item.dataset.index);
-      dzisRender();
-      modal.remove();
-    });
-  });
-}
-
-// Pełnoekranowy modal „Pokaż" (dla taksówkarza/kasy)
+// Pełnoekranowy modal „Pokaż" (z auto-skalowaniem i „Kopiuj adres")
 function dzisPokazModal(item) {
   let wakeLock = null;
+
+  // Wybierz adres do pokazania i skopiowania
+  let displayName = "";
+  let displayAddr = "";
+  let copyText = "";
+
+  if (item.loc && item.loc.n) {
+    displayName = item.loc.n;
+    copyText = item.loc.n;
+  } else if (item.addr) {
+    displayName = item.addr;
+    copyText = item.addr;
+  } else {
+    displayName = item.name;
+    copyText = item.name;
+  }
+
+  if (item.loc && item.loc.a) {
+    displayAddr = item.loc.a;
+    if (copyText === item.loc.n) copyText += ", " + item.loc.a;
+  }
+
+  // Auto-skalowanie czcionki (mniejsza dla adresów > 35 znaków)
+  const nameFontSize = displayName.length > 35 ? "36px" : "48px";
+  const addrFontSize = displayAddr.length > 35 ? "28px" : "36px";
 
   const modal = document.createElement("div");
   modal.className = "modal-pokaz";
@@ -362,14 +428,16 @@ function dzisPokazModal(item) {
     <div class="modal-pokaz-content">
       <button class="btn-close-pokaz" id="btn-close-pokaz">×</button>
       <div class="pokaz-local">
-        ${item.loc && item.loc.n ? `<div class="pokaz-local-name">${item.loc.n}</div>` : ""}
-        ${item.loc && item.loc.a ? `<div class="pokaz-local-addr">${item.loc.a}</div>` : ""}
-        ${!item.loc || (!item.loc.n && !item.loc.a) ? `<div class="pokaz-local-name">${item.addr || item.name}</div>` : ""}
+        <div class="pokaz-local-name" style="font-size: ${nameFontSize}">${displayName}</div>
+        ${displayAddr ? `<div class="pokaz-local-addr" style="font-size: ${addrFontSize}">${displayAddr}</div>` : ""}
       </div>
       <div class="pokaz-english">
-        <div>${item.name}</div>
-        ${item.addr && (!item.loc || !item.loc.a) ? `<div>${item.addr}</div>` : ""}
+        ${item.name !== displayName ? `<div>${item.name}</div>` : ""}
+        ${item.addr && item.addr !== displayAddr && item.addr !== displayName ? `<div>${item.addr}</div>` : ""}
       </div>
+      <button class="btn-primary" id="btn-copy-addr" style="margin-top: 32px;">
+        ${ikona("copy", 18)} Kopiuj adres
+      </button>
     </div>
   `;
 
@@ -385,6 +453,10 @@ function dzisPokazModal(item) {
   document.getElementById("btn-close-pokaz").addEventListener("click", () => {
     if (wakeLock) wakeLock.release();
     modal.remove();
+  });
+
+  document.getElementById("btn-copy-addr").addEventListener("click", () => {
+    linkiKopiuj(copyText);
   });
 }
 

@@ -72,7 +72,7 @@ function trasyLista() {
 
     // Przycisk "Pobierz GPX całego dnia" (jeśli dzień ma > 1 outdoor)
     if (outdoorItems.length > 1 && (TRASY_FILTER.current === "all" || TRASY_FILTER.current === "outdoor")) {
-      html += `<button class="btn-action btn-gpx-dzien" data-date="${day.date}">📍 Pobierz GPX całego dnia (${outdoorItems.length} tras)</button>`;
+      html += `<button class="btn-action btn-gpx-dzien" data-date="${day.date}">${ikona("download", 16)} Pobierz GPX całego dnia (${outdoorItems.length} tras)</button>`;
     }
 
     html += `</div>`;
@@ -87,7 +87,7 @@ function trasyLista() {
 
 // Karta przejazdu (transit)
 function trasyKartaTransit(item, day) {
-  const icon = item.icon === "bus" ? "🚌" : "🚂";
+  const iconSvg = item.icon === "bus" ? ikona("bus", 32) : ikona("train", 32);
   const stopsHtml = item.stops ? item.stops.map(stop => {
     return `<div class="stop-item"><span class="stop-time">${stop.time}</span> ${stop.name}</div>`;
   }).join("") : "";
@@ -95,7 +95,7 @@ function trasyKartaTransit(item, day) {
   return `
     <div class="trasy-karta trasy-transit">
       <div class="trasy-transit-header">
-        <div class="trasy-icon">${icon}</div>
+        <div class="trasy-icon">${iconSvg}</div>
         <div>
           <div class="trasy-title">${item.title}</div>
           <div class="trasy-summary">${item.summary}</div>
@@ -109,7 +109,7 @@ function trasyKartaTransit(item, day) {
 
 // Karta outdoor (pieszo/rower)
 function trasyKartaOutdoor(item, day) {
-  const iconMode = item.mode === "trek" ? "🥾" : "🚴";
+  const iconSvg = item.mode === "trek" ? ikona("hike", 32) : ikona("bike", 32);
   const upDown = `↑ ${item.up} m · ↓ ${item.down} m`;
   const minTxt = item.min >= 60 ? `${Math.floor(item.min / 60)} h ${item.min % 60} min` : `${item.min} min`;
   const profil = item.pts && item.pts.length >= 2 ? gpxProfilSVG(item.pts, 200, 60) : "";
@@ -118,14 +118,14 @@ function trasyKartaOutdoor(item, day) {
   return `
     <div class="trasy-karta trasy-outdoor">
       <div class="trasy-outdoor-header">
-        <div class="trasy-icon">${iconMode}</div>
+        <div class="trasy-icon">${iconSvg}</div>
         <div>
           <div class="trasy-title">${item.from} → ${item.to}</div>
           <div class="trasy-params">${item.km} km · ${upDown} · ${minTxt}</div>
         </div>
       </div>
       ${profil ? `<div class="trasy-profil">${profil}</div>` : ""}
-      ${hasPts ? `<button class="btn-action btn-gpx-outdoor" data-date="${day.date}" data-id="${item.id}">📍 Pobierz GPX</button>` : ""}
+      ${hasPts ? `<button class="btn-action btn-gpx-outdoor" data-date="${day.date}" data-id="${item.id}">${ikona("download", 16)} Pobierz GPX</button>` : ""}
     </div>
   `;
 }
