@@ -191,34 +191,19 @@ function dzisKompaktowePaski(day) {
     }
   }
 
-  // Aktywny bilet okresowy
-  if (APP.currentPlan.bilety) {
-    for (const bilet of APP.currentPlan.bilety) {
-      const start = new Date(bilet.start + "T12:00:00");
-      const daysSinceStart = Math.floor((new Date(day.date + "T12:00:00") - start) / (1000 * 60 * 60 * 24));
-      if (daysSinceStart >= 0 && daysSinceStart < bilet.days) {
-        strips.push(`
-          <div class="top-strip">
-            <div class="top-strip-left">
-              <div class="top-strip-icon ticket">${ikona("ticket", 16)}</div>
-              <div class="top-strip-text">${bilet.name}</div>
-            </div>
-            <div class="top-strip-right">dzień ${daysSinceStart + 1}/${bilet.days}</div>
-          </div>
-        `);
-      }
-    }
-  }
-
-  // Pozycje z pamietaj na tę datę (odfiltrowane)
+  // Pozycje z pamietaj na tę datę (odfiltrowane, jako odhaczalne zadania)
   if (APP.currentPlan.pamietaj) {
     const filtered = pamFiltruj(APP.currentPlan.pamietaj.filter(p => p.date === day.date));
     for (const pam of filtered) {
+      const done = APP.doneIds.has(pam.id);
       const iconClass = pam.warn ? "alert" : "ticket";
       const textClass = pam.warn ? "warn" : "";
+      const doneClass = done ? "done" : "";
+      const warnBorder = pam.warn ? "border-left: 3px solid var(--danger);" : "";
       strips.push(`
-        <div class="top-strip">
+        <div class="top-strip top-strip-task ${doneClass}" style="${warnBorder}">
           <div class="top-strip-left">
+            <input type="checkbox" class="top-strip-check" data-pam-id="${pam.id}" ${done ? "checked" : ""}>
             <div class="top-strip-icon ${iconClass}">${ikona(pam.warn ? "alert" : "info", 16)}</div>
             <div class="top-strip-text ${textClass}">${pam.title}${pam.sub ? ` · ${pam.sub}` : ""}</div>
           </div>
@@ -495,6 +480,21 @@ function dzisNasluchy() {
       const day = APP.currentPlan.dni[APP.currentDayIndex];
       const outdoor = day.items[idx];
       if (outdoor) dzisGenerujGPX(outdoor);
+    });
+  });
+
+  // Checkboxy zadań na dany dzień
+  document.querySelectorAll(".top-strip-check").forEach(checkbox => {
+    checkbox.addEventListener("change", async (e) => {
+      e.stopPropagation();
+      const id = e.target.dataset.pamId;
+      if (e.target.checked) {
+        APP.doneIds.add(id);
+      } else {
+        APP.doneIds.delete(id);
+      }
+      await dbSaveDoneIds(APP.currentPlan.tripId, APP.doneIds);
+      dzisRender();
     });
   });
 

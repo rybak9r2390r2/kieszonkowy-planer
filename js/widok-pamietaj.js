@@ -15,8 +15,11 @@ function pamietajRender() {
     return;
   }
 
+  // Zbiór dat wszystkich dni wyjazdu
+  const tripDates = new Set((APP.currentPlan.dni || []).map(d => d.date));
+
   // Sprawdź, czy sekcje „Do dopięcia" i „Listy kontrolne" są puste
-  const hasFiltered = pamFiltruj(APP.currentPlan.pamietaj || []).length > 0;
+  const hasFiltered = pamFiltruj(APP.currentPlan.pamietaj || []).filter(p => !p.date || !tripDates.has(p.date)).length > 0;
   const hasListy = APP.currentPlan.listy && APP.currentPlan.listy.length > 0;
 
   if (!hasFiltered && !hasListy) {
@@ -57,7 +60,10 @@ function pamietajHeader(hasListy) {
 
 // Sekcja „Do dopięcia" (zwijana karta z paskiem postępu)
 function pamietajSekcjaDoPiecia() {
-  const filtered = pamFiltruj(APP.currentPlan.pamietaj || []);
+  // Zbiór dat wszystkich dni wyjazdu
+  const tripDates = new Set((APP.currentPlan.dni || []).map(d => d.date));
+
+  const filtered = pamFiltruj(APP.currentPlan.pamietaj || []).filter(p => !p.date || !tripDates.has(p.date));
   if (filtered.length === 0) return "";
 
   const isOpen = PAM_STATE.doPieciaOpen;
