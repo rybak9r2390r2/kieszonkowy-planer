@@ -1015,48 +1015,90 @@ button {
   font-weight: 600;
 }
 
-/* === ZAKŁADKA "REZERWACJE" === */
+/* === WSPÓLNY KOMPONENT KAFELKÓW FILTRA === */
 
-/* Przełącznik segmentowy (TextRadioButtons) */
-.rez-toggle {
+.wl-filter-grid {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.wl-filter-grid.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.wl-filter-grid.cols-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.wl-filter-btn {
   display: flex;
-  background: #F3F4F6;
-  border-radius: 8px;
-  padding: 4px;
-  margin: 16px;
+  flex-direction: column;
+  align-items: center;
   gap: 4px;
-}
-
-body.dark .rez-toggle {
-  background: #1E1F22;
-}
-
-.rez-toggle-btn {
-  flex: 1;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 14px;
-  font-weight: 500;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1.5px solid transparent;
+  min-height: 60px;
+  min-width: 0;
   cursor: pointer;
-  min-height: 36px;
-  white-space: nowrap;
+  position: relative;
+}
+
+.wl-filter-btn:hover {
+  background: var(--border);
+}
+
+.wl-filter-btn.active {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.wl-filter-btn .top-strip-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.wl-filter-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 
-.rez-toggle-btn.active {
-  background: #FFFFFF;
-  color: var(--text);
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+.wl-filter-btn.active .wl-filter-label {
+  color: var(--primary);
 }
 
-body.dark .rez-toggle-btn.active {
-  background: #2A2D31;
+.rez-chip-count,
+.wl-filter-count {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--bg);
+  border-radius: 999px;
+  padding: 2px 6px;
+  min-width: 18px;
+  text-align: center;
 }
+
+.wl-filter-btn.active .rez-chip-count,
+.wl-filter-btn.active .wl-filter-count {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+/* === ZAKŁADKA "REZERWACJE" === */
 
 .rez-sekcja {
   margin-bottom: 32px;
@@ -1097,55 +1139,110 @@ body.dark .rez-toggle-btn.active {
 
 /* === ZAKŁADKA "LISTY" (dawne "PAMIĘTAJ") === */
 
-.pam-sekcja {
-  margin-bottom: 32px;
-  padding: 0 16px;
-}
-
-.pam-sekcja-header {
+.pam-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
-  padding-bottom: 8px;
-  border-bottom: 2px solid var(--border);
-  cursor: pointer;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
 }
 
-.pam-sekcja-title-row {
+.pam-header-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.pam-toggle-all {
   display: flex;
   align-items: center;
   gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  cursor: pointer;
 }
 
-.pam-progress {
+.pam-toggle-all.active {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.pam-toggle-all input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  margin: 0;
+}
+
+.lista-card {
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 0 16px 10px;
+  cursor: pointer;
+}
+
+.lista-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.lista-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  flex: 1;
+}
+
+.lista-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
   color: var(--text-secondary);
-  font-weight: 500;
 }
 
-.pam-toggle-icon {
+.lista-progress {
+  font-weight: 600;
+}
+
+.lista-progress.done {
+  color: var(--success);
+}
+
+.lista-card-toggle {
   font-size: 12px;
   color: var(--text-secondary);
 }
 
-.pam-filter {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: var(--text-secondary);
+.lista-progress-bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
   margin-bottom: 12px;
 }
 
-.pam-filter input[type="checkbox"] {
-  width: 20px;
-  height: 20px;
-  cursor: pointer;
+.lista-progress-fill {
+  height: 100%;
+  background: var(--success);
+  transition: width 0.3s ease;
 }
 
-.pam-sekcja-body {
+.lista-card-body {
   margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
 
 .pam-sekcja-title {
@@ -1485,39 +1582,15 @@ body.dark .rez-toggle-btn.active {
 
 /* === ZAKŁADKA "TRASY" === */
 
-.trasy-filtr {
-  display: flex;
-  gap: 8px;
-  margin: 16px;
-  flex-wrap: wrap;
-}
-
-.filtr-btn {
-  padding: 8px 16px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-card);
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  min-height: 40px;
-}
-
-.filtr-btn:hover {
-  background: var(--border);
-}
-
-.filtr-btn.active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #FFFFFF;
-  font-weight: 600;
+.trasy-day-strip {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
 }
 
 .trasy-dzien {
   margin-bottom: 32px;
   padding: 0 16px;
+  scroll-margin-top: 72px;
 }
 
 .trasy-dzien-header {
@@ -1541,7 +1614,7 @@ body.dark .rez-toggle-btn.active {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 0;
 }
 
 .trasy-icon {
@@ -1597,3 +1670,4 @@ body.dark .rez-toggle-btn.active {
   background: var(--primary);
   color: #FFFFFF;
 }
+

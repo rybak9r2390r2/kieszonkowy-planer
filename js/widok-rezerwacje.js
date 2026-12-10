@@ -35,12 +35,29 @@ function rezerwacjeRender() {
   const countLotyPrzejazdy = (APP.currentPlan.rezerwacje ? APP.currentPlan.rezerwacje.length : 0) + szkiceLoty.length;
   const countBilety = APP.currentPlan.bilety ? APP.currentPlan.bilety.length : 0;
 
+  const totalCount = countNoclegi + countLotyPrzejazdy + countBilety;
   const html = `
-    <div class="rez-toggle">
-      <button class="rez-toggle-btn ${REZ_FILTER === "all" ? "active" : ""}" data-filter="all">Wszystkie</button>
-      <button class="rez-toggle-btn ${REZ_FILTER === "noclegi" ? "active" : ""}" data-filter="noclegi">Noclegi (${countNoclegi})</button>
-      <button class="rez-toggle-btn ${REZ_FILTER === "loty" ? "active" : ""}" data-filter="loty">Loty i przejazdy (${countLotyPrzejazdy})</button>
-      <button class="rez-toggle-btn ${REZ_FILTER === "bilety" ? "active" : ""}" data-filter="bilety">Bilety (${countBilety})</button>
+    <div class="wl-filter-grid cols-4">
+      <button class="wl-filter-btn ${REZ_FILTER === "all" ? "active" : ""}" data-filter="all">
+        <span class="top-strip-icon" style="background: var(--primary-light); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center;">${ikona("check", 15)}</span>
+        <span class="wl-filter-label">Wszystko</span>
+        <span class="rez-chip-count">${totalCount}</span>
+      </button>
+      <button class="wl-filter-btn ${REZ_FILTER === "noclegi" ? "active" : ""}" data-filter="noclegi" title="Hotele">
+        <span class="top-strip-icon hotel">${ikona("bed", 15)}</span>
+        <span class="wl-filter-label">Hotele</span>
+        <span class="rez-chip-count">${countNoclegi}</span>
+      </button>
+      <button class="wl-filter-btn ${REZ_FILTER === "loty" ? "active" : ""}" data-filter="loty" title="Loty i przejazdy">
+        <span class="top-strip-icon plane">${ikona("plane", 15)}</span>
+        <span class="wl-filter-label">Loty/Kolej</span>
+        <span class="rez-chip-count">${countLotyPrzejazdy}</span>
+      </button>
+      <button class="wl-filter-btn ${REZ_FILTER === "bilety" ? "active" : ""}" data-filter="bilety" title="Bilety okresowe">
+        <span class="top-strip-icon ticket">${ikona("ticket", 15)}</span>
+        <span class="wl-filter-label">Bilety</span>
+        <span class="rez-chip-count">${countBilety}</span>
+      </button>
     </div>
     ${rezSekcjaNoclegi(szkiceNoclegi)}
     ${rezSekcjaLotyPrzejazdy(szkiceLoty)}
@@ -209,7 +226,7 @@ function rezSekcjaBilety() {
 // Podepnij nasłuchy
 function rezNasluchy() {
   // Przełącznik filtra
-  document.querySelectorAll(".rez-toggle-btn").forEach(btn => {
+  document.querySelectorAll("#tab-rezerwacje .wl-filter-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       REZ_FILTER = btn.dataset.filter;
       rezerwacjeRender();

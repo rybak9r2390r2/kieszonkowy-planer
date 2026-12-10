@@ -1,4 +1,4 @@
-// widok-trasy.js — zakładka „Trasy" (zbiorcza lista transit_group i outdoor, filtr, GPX dnia)
+// widok-trasy.js — zakładka „Trasy" (zbiorcza lista transit_group i outdoor, kafelki, pasek skoku, zwijane)
 "use strict";
 
 // Stan filtra
@@ -13,26 +13,86 @@ function trasyRender() {
     return;
   }
 
+  // Policz trasy dla kafelków
+  let countAll = 0;
+  let countTransit = 0;
+  let countOutdoor = 0;
+  for (const day of APP.currentPlan.dni) {
+    if (!day.items) continue;
+    const transit = day.items.filter(item => item.kind === "transit_group").length;
+    const outdoor = day.items.filter(item => item.kind === "outdoor").length;
+    countTransit += transit;
+    countOutdoor += outdoor;
+    countAll += transit + outdoor;
+  }
+
   const html = `
-    <div class="container">
-      ${trasyFiltr()}
-      ${trasyLista()}
-    </div>
+    ${trasyFiltr(countAll, countTransit, countOutdoor)}
+    ${trasyPasekDni()}
+    ${trasyLista()}
   `;
 
   document.getElementById("tab-trasy").innerHTML = html;
   trasyNasluchy();
 }
 
-// Filtr pigułkowy u góry
-function trasyFiltr() {
+// Filtr kafelkowy u góry (3 kolumny)
+function trasyFiltr(countAll, countTransit, countOutdoor) {
   return `
-    <div class="trasy-filtr">
-      <button class="filtr-btn ${TRASY_FILTER.current === "all" ? "active" : ""}" data-filtr="all">Wszystkie</button>
-      <button class="filtr-btn ${TRASY_FILTER.current === "transit" ? "active" : ""}" data-filtr="transit">Komunikacja</button>
-      <button class="filtr-btn ${TRASY_FILTER.current === "outdoor" ? "active" : ""}" data-filtr="outdoor">Pieszo / Rower (GPX)</button>
+    <div class="wl-filter-grid cols-3">
+      <button class="wl-filter-btn ${TRASY_FILTER.current === "all" ? "active" : ""}" data-filtr="all">
+        <span class="top-strip-icon" style="background: var(--primary-light); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center;">${ikona("map", 15)}</span>
+        <span class="wl-filter-label">Wszystkie</span>
+        <span class="wl-filter-count">${countAll}</span>
+      </button>
+      <button class="wl-filter-btn ${TRASY_FILTER.current === "transit" ? "active" : ""}" data-filtr="transit" title="Komunikacja">
+        <span class="top-strip-icon ticket">${ikona("train", 15)}</span>
+        <span class="wl-filter-label">Komunikacja</span>
+        <span class="wl-filter-count">${countTransit}</span>
+      </button>
+      <button class="wl-filter-btn ${TRASY_FILTER.current === "outdoor" ? "active" : ""}" data-filtr="outdoor" title="Szlaki GPX">
+        <span class="top-strip-icon alert">${ikona("hike", 15)}</span>
+        <span class="wl-filter-label">Szlaki GPX</span>
+        <span class="wl-filter-count">${countOutdoor}</span>
+      </button>
     </div>
   `;
+}
+
+// Pasek szybkiego skoku do dnia (pigułki z kolorami dni)
+function trasyPasekDni() {
+  const daysWithTrasy = [];
+  for (const day of APP.currentPlan.dni) {
+    if (!day.items) continue;
+    const transitItems = day.items.filter(item => item.kind === "transit_group");
+    const outdoorItems = day.items.filter(item => item.kind === "outdoor");
+
+    // Pomiń dzień, jeśli nie ma tras odpowiadających filtrowi
+    if (TRASY_FILTER.current === "transit" && transitItems.length === 0) continue;
+    if (TRASY_FILTER.current === "outdoor" && outdoorItems.length === 0) continue;
+    if (TRASY_FILTER.current === "all" && transitItems.length === 0 && outdoorItems.length === 0) continue;
+
+    daysWithTrasy.push(day);
+  }
+
+  if (daysWithTrasy.length === 0) return "";
+
+  const pills = daysWithTrasy.map(day => {
+    const date = new Date(day.date + "T12:00:00");
+    const dayNames = ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "Sb"];
+    const dayName = dayNames[date.getDay()];
+    const dayMonth = `${date.getDate()}.${String(date.getMonth() + 1).padStart(2, "0")}`;
+    const color = day.color || "#3F52E3";
+
+    return `
+      <div class="day-pill" data-date="${day.date}" style="--day-color: ${color}">
+        <span class="day-pill-dot" style="background: ${color}"></span>
+        <span>${dayName}, ${dayMonth}</span>
+      </div>
+    `;
+  }).join("");
+
+  return `<div class="day-strip trasy-day-strip" id="trasy-day-strip">${pills}</div>`;
 }
 
 // Zbiorcza lista tras ze wszystkich dni
@@ -53,13 +113,13 @@ function trasyLista() {
     const date = new Date(day.date + "T12:00:00");
     const dayHeader = `${date.toLocaleDateString("pl-PL", { weekday: "short", day: "numeric", month: "long" })}${day.subtitle ? ` · ${day.subtitle}` : ""}`;
 
-    html += `<div class="trasy-dzien">`;
+    html += `<div class="trasy-dzien" id="trasy-day-${day.date}">`;
     html += `<div class="trasy-dzien-header">${dayHeader}</div>`;
 
     // Transit
     if (TRASY_FILTER.current === "all" || TRASY_FILTER.current === "transit") {
-      for (const item of transitItems) {
-        html += trasyKartaTransit(item, day);
+      for (let idx = 0; idx < transitItems.length; idx++) {
+        html += trasyKartaTransit(transitItems[idx], day, idx);
       }
     }
 
@@ -79,30 +139,31 @@ function trasyLista() {
   }
 
   if (!html) {
-    return "<p>Brak tras odpowiadających filtrowi</p>";
+    return "<p style='padding: 16px; text-align: center; color: var(--text-secondary);'>Brak tras odpowiadających filtrowi</p>";
   }
 
   return html;
 }
 
-// Karta przejazdu (transit)
-function trasyKartaTransit(item, day) {
+// Karta przejazdu (transit) — przystanki domyślnie zwinięte
+function trasyKartaTransit(item, day, idx) {
   const iconSvg = item.icon === "bus" ? ikona("bus", 32) : ikona("train", 32);
+  const transitId = `transit-${day.date}-${idx}`;
   const stopsHtml = item.stops ? item.stops.map(stop => {
     return `<div class="stop-item"><span class="stop-time">${stop.time}</span> ${stop.name}</div>`;
   }).join("") : "";
 
   return `
     <div class="trasy-karta trasy-transit">
-      <div class="trasy-transit-header">
+      <div class="trasy-transit-header" data-toggle="${transitId}" style="cursor: pointer;">
         <div class="trasy-icon">${iconSvg}</div>
-        <div>
+        <div style="flex: 1;">
           <div class="trasy-title">${item.title}</div>
           <div class="trasy-summary">${item.summary}</div>
         </div>
+        <span class="toggle-icon">${ikona("chevronDown", 12)}</span>
       </div>
-      ${stopsHtml ? `<div class="trasy-stops">${stopsHtml}</div>` : ""}
-      ${item.mapsUrl ? `<a href="${item.mapsUrl}" target="_blank" class="btn-action btn-maps">Sprawdź rozkład w Mapach</a>` : ""}
+      ${stopsHtml ? `<div class="trasy-stops hidden" id="${transitId}">${stopsHtml}${item.mapsUrl ? `<a href="${item.mapsUrl}" target="_blank" class="btn-action btn-maps">Sprawdź rozkład w Mapach</a>` : ""}</div>` : ""}
     </div>
   `;
 }
@@ -133,10 +194,36 @@ function trasyKartaOutdoor(item, day) {
 // Podepnij nasłuchy
 function trasyNasluchy() {
   // Filtr
-  document.querySelectorAll(".filtr-btn").forEach(btn => {
+  document.querySelectorAll("#tab-trasy .wl-filter-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       TRASY_FILTER.current = btn.dataset.filtr;
       trasyRender();
+    });
+  });
+
+  // Pasek dni (klik → płynne przewinięcie do dnia)
+  document.querySelectorAll(".trasy-day-strip .day-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      const date = pill.dataset.date;
+      const dayElement = document.getElementById(`trasy-day-${date}`);
+      if (dayElement) {
+        dayElement.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  });
+
+  // Zwijanie/rozwijanie przystanków w komunikacji
+  document.querySelectorAll("#tab-trasy [data-toggle]").forEach(header => {
+    header.addEventListener("click", () => {
+      const targetId = header.dataset.toggle;
+      const body = document.getElementById(targetId);
+      if (body) {
+        body.classList.toggle("hidden");
+        const icon = header.querySelector(".toggle-icon");
+        if (icon) {
+          icon.innerHTML = body.classList.contains("hidden") ? ikona("chevronDown", 12) : ikona("chevronUp", 12);
+        }
+      }
     });
   });
 
