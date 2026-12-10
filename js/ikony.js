@@ -44,3 +44,72 @@ function pamFiltruj(lista) {
     return true;
   });
 }
+
+// Wykrywacz dnia dla listy kontrolnej (kp-v11)
+function listaDataDnia(lista) {
+  if (!lista || !APP.currentPlan || !APP.currentPlan.dni) return null;
+
+  // Jeśli lista.date jest ustawione i pasuje do któregoś dnia
+  if (lista.date) {
+    const match = APP.currentPlan.dni.find(d => d.date === lista.date);
+    if (match) return lista.date;
+  }
+
+  // Sprawdź tytuł (bez wielkości liter)
+  const title = (lista.title || "").toLowerCase();
+  if (!title) return null;
+
+  // 1. Dokładna data YYYY-MM-DD
+  const isoMatch = title.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+  if (isoMatch) {
+    const match = APP.currentPlan.dni.find(d => d.date === isoMatch[1]);
+    if (match) return isoMatch[1];
+  }
+
+  // 2. Format DD.MM / D.MM lub DD/MM
+  const dateMatch = title.match(/\b(\d{1,2})[./](\d{1,2})\b/);
+  if (dateMatch) {
+    const day = parseInt(dateMatch[1]);
+    const month = parseInt(dateMatch[2]);
+    const match = APP.currentPlan.dni.find(d => {
+      const date = new Date(d.date + "T12:00:00");
+      return date.getDate() === day && (date.getMonth() + 1) === month;
+    });
+    if (match) return match.date;
+  }
+
+  // 3. Polskie/angielskie nazwy miesięcy
+  const monthNames = {
+    "stycznia": 1, "lutego": 2, "marca": 3, "kwietnia": 4, "maja": 5, "czerwca": 6,
+    "lipca": 7, "sierpnia": 8, "września": 9, "października": 10, "listopada": 11, "grudnia": 12,
+    "sty": 1, "lut": 2, "mar": 3, "kwi": 4, "maj": 5, "cze": 6,
+    "lip": 7, "sie": 8, "wrz": 9, "paź": 10, "paz": 10, "lis": 11, "gru": 12,
+    "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
+    "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12
+  };
+  for (const [name, monthNum] of Object.entries(monthNames)) {
+    const regex = new RegExp(`\\b(\\d{1,2})\\s*${name}\\b`, "i");
+    const match = title.match(regex);
+    if (match) {
+      const day = parseInt(match[1]);
+      const dayMatch = APP.currentPlan.dni.find(d => {
+        const date = new Date(d.date + "T12:00:00");
+        return date.getDate() === day && (date.getMonth() + 1) === monthNum;
+      });
+      if (dayMatch) return dayMatch.date;
+    }
+  }
+
+  // 4. Numer dnia: "dzień N" / "dzien N" / "day N"
+  const dayNumMatch = title.match(/\b(?:dzień|dzien|day)\s+(\d+)\b/i);
+  if (dayNumMatch) {
+    const num = parseInt(dayNumMatch[1]);
+    if (num >= 1 && num <= APP.currentPlan.dni.length) {
+      return APP.currentPlan.dni[num - 1].date;
+    }
+  }
+
+  return null;
+}

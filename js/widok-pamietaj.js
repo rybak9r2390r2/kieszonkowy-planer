@@ -20,7 +20,9 @@ function pamietajRender() {
 
   // Sprawdź, czy sekcje „Do dopięcia" i „Listy kontrolne" są puste
   const hasFiltered = pamFiltruj(APP.currentPlan.pamietaj || []).filter(p => !p.date || !tripDates.has(p.date)).length > 0;
-  const hasListy = APP.currentPlan.listy && APP.currentPlan.listy.length > 0;
+  // Policz tylko listy ogólne (nie przypisane do dni)
+  const generalLists = (APP.currentPlan.listy || []).filter(lista => !listaDataDnia(lista));
+  const hasListy = generalLists.length > 0;
 
   if (!hasFiltered && !hasListy) {
     document.getElementById("tab-pamietaj").innerHTML = `
@@ -46,7 +48,10 @@ function pamietajRender() {
 // Nagłówek z liczbą list i przełącznikiem „Ukryj odhaczone"
 function pamietajHeader(hasListy) {
   if (!hasListy) return "";
-  const listCount = APP.currentPlan.listy ? APP.currentPlan.listy.length : 0;
+  // Policz tylko listy ogólne (nie przypisane do dni)
+  const generalLists = (APP.currentPlan.listy || []).filter(lista => !listaDataDnia(lista));
+  const listCount = generalLists.length;
+  if (listCount === 0) return "";
   return `
     <div class="pam-header">
       <div class="pam-header-title">${listCount} ${listCount === 1 ? "lista" : "listy"}</div>
@@ -123,13 +128,17 @@ function pamietajSekcjaDoPiecia() {
   `;
 }
 
-// Sekcja „Listy kontrolne" (zwijane karty z paskami postępu)
+// Sekcja „Listy kontrolne" (zwijane karty z paskami postępu, TYLKO ogólne listy)
 function pamietajSekcjaListy() {
   if (!APP.currentPlan.listy || APP.currentPlan.listy.length === 0) {
     return "";
   }
 
-  const html = APP.currentPlan.listy.map((lista, idx) => {
+  // Filtruj tylko listy ogólne (nie przypisane do dni)
+  const generalLists = APP.currentPlan.listy.filter(lista => !listaDataDnia(lista));
+  if (generalLists.length === 0) return "";
+
+  const html = generalLists.map((lista, idx) => {
     const listaId = `lista-${idx}`;
     const isOpen = PAM_STATE.listyOpen[listaId] === true; // domyślnie zwinięte (false)
 
@@ -179,7 +188,7 @@ function pamietajSekcjaListy() {
 // Podepnij nasłuchy
 function pamietajNasluchy() {
   // Checkboxy „Do dopięcia" i „Listy kontrolne"
-  document.querySelectorAll(".pam-checkbox input, .lista-item input").forEach(checkbox => {
+  document.querySelectorAll("#tab-pamietaj .pam-checkbox input, #tab-pamietaj .lista-item input").forEach(checkbox => {
     checkbox.addEventListener("change", async (e) => {
       const id = e.target.dataset.id;
       if (e.target.checked) {
@@ -193,7 +202,7 @@ function pamietajNasluchy() {
   });
 
   // Zwijanie/rozwijanie kart
-  document.querySelectorAll(".lista-card").forEach(card => {
+  document.querySelectorAll("#tab-pamietaj .lista-card").forEach(card => {
     card.addEventListener("click", (e) => {
       // Ignoruj klik w checkbox i pozycje
       if (e.target.closest(".pam-checkbox") || e.target.closest(".lista-item") || e.target.closest(".pam-item")) return;

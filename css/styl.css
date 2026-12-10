@@ -1111,6 +1111,16 @@ button {
   margin-top: 20px;
 }
 
+/* Listy kontrolne dnia w zakładce „Dziś" (kp-v11) */
+.dzis-lista-card {
+  margin-bottom: 16px;
+}
+
+.dzis-lista-card.done {
+  background: var(--success-light);
+  border-left: 3px solid var(--success);
+}
+
 /* === KONIEC 3-SEKCYJNEGO PILOTA === */
 
 /* Karta przejazdu */

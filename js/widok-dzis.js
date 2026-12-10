@@ -1,8 +1,10 @@
-// widok-dzis.js — zakładka „Dziś" kp-v10 (3-sekcyjny pilot: Zaliczono → TERAZ → Dalej)
+// widok-dzis.js — zakładka „Dziś" kp-v11 (3-sekcyjny pilot + listy kontrolne dnia)
 "use strict";
 
 // Stan zwijanych sekcji „Zaliczono" per dzień
 let DZIS_DONE_OPEN = {};
+// Stan zwijanych list kontrolnych dnia per lista.id
+let DZIS_LIST_OPEN = {};
 
 // Renderuj zakładkę „Dziś"
 function dzisRender() {
@@ -25,6 +27,7 @@ function dzisRender() {
     ${dzisPasekPigulek()}
     ${day.subtitle ? `<div class="day-subtitle">${day.subtitle}</div>` : ""}
     ${dzisKompaktowePaski(day)}
+    ${dzisListyDnia(day)}
     ${dzisOsDnia(day)}
     ${dzisCiekawostkiSekcja(day)}
     ${dzisPrzyrodaSekcja(day)}
@@ -216,6 +219,61 @@ function dzisKompaktowePaski(day) {
   }
 
   return strips.join("");
+}
+
+// Listy kontrolne dnia (kp-v11)
+function dzisListyDnia(day) {
+  if (!APP.currentPlan.listy || APP.currentPlan.listy.length === 0) return "";
+
+  // Zbierz listy przypisane do tego dnia
+  const dayLists = APP.currentPlan.listy.filter(lista => listaDataDnia(lista) === day.date);
+  if (dayLists.length === 0) return "";
+
+  let html = "";
+  for (const lista of dayLists) {
+    const doneCount = lista.items.filter(item => APP.doneIds.has(item.id)).length;
+    const totalCount = lista.items.length;
+    const progress = totalCount > 0 ? (doneCount / totalCount) * 100 : 0;
+    const isDone = doneCount === totalCount;
+
+    // Domyślnie rozwinięta, jeśli ma nieodhaczone pozycje
+    const defaultOpen = doneCount < totalCount;
+    const isOpen = DZIS_LIST_OPEN[lista.id] !== undefined ? DZIS_LIST_OPEN[lista.id] : defaultOpen;
+
+    const itemsHtml = lista.items.map(item => {
+      const done = APP.doneIds.has(item.id);
+      const doneClass = done ? "done" : "";
+      return `
+        <div class="lista-item ${doneClass}">
+          <label class="pam-checkbox">
+            <input type="checkbox" data-id="${item.id}" ${done ? "checked" : ""}>
+            <span class="pam-checkmark"></span>
+          </label>
+          <div class="lista-text">${item.text}</div>
+        </div>
+      `;
+    }).join("");
+
+    html += `
+      <div class="lista-card dzis-lista-card ${isDone ? "done" : ""}" data-toggle-list="${lista.id}">
+        <div class="lista-card-header">
+          <div class="lista-card-title">${lista.title}</div>
+          <div class="lista-card-meta">
+            <span class="lista-progress ${isDone ? "done" : ""}">${doneCount}/${totalCount}</span>
+            <span class="lista-card-toggle">${isOpen ? ikona("chevronUp", 12) : ikona("chevronDown", 12)}</span>
+          </div>
+        </div>
+        <div class="lista-progress-bar">
+          <div class="lista-progress-fill" style="width: ${progress}%"></div>
+        </div>
+        <div class="lista-card-body ${isOpen ? "" : "hidden"}">
+          ${itemsHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  return html;
 }
 
 // Oś dnia (3-sekcyjny pilot: Zaliczono → TERAZ → Dalej)
@@ -727,6 +785,33 @@ function dzisNasluchy() {
       const day = APP.currentPlan.dni[APP.currentDayIndex];
       const outdoor = day.items[idx];
       if (outdoor) dzisGenerujGPX(outdoor);
+    });
+  });
+
+  // Zwijanie/rozwijanie list kontrolnych dnia (zawężone do #tab-dzis)
+  document.querySelectorAll("#tab-dzis .dzis-lista-card[data-toggle-list]").forEach(card => {
+    card.addEventListener("click", (e) => {
+      // Ignoruj klik w checkbox i pozycje
+      if (e.target.closest(".pam-checkbox") || e.target.closest(".lista-item")) return;
+
+      const listId = card.dataset.toggleList;
+      const body = card.querySelector(".lista-card-body");
+      DZIS_LIST_OPEN[listId] = body ? body.classList.contains("hidden") : false;
+      dzisRender();
+    });
+  });
+
+  // Checkboxy list kontrolnych dnia (zawężone do #tab-dzis .dzis-lista-card)
+  document.querySelectorAll("#tab-dzis .dzis-lista-card .pam-checkbox input").forEach(checkbox => {
+    checkbox.addEventListener("change", async (e) => {
+      const id = e.target.dataset.id;
+      if (e.target.checked) {
+        APP.doneIds.add(id);
+      } else {
+        APP.doneIds.delete(id);
+      }
+      await dbSaveDoneIds(APP.currentPlan.tripId, APP.doneIds);
+      dzisRender();
     });
   });
 
