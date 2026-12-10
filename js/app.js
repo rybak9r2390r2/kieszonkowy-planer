@@ -214,12 +214,15 @@ function appRefreshView() {
   if (APP.currentTab === "dzis") {
     // Zakładka "Dziś" — Etap 2
     dzisRender();
-  } else if (APP.currentTab === "pamietaj") {
-    // Zakładka "Pamiętaj" — Etap 3
-    pamietajRender();
+  } else if (APP.currentTab === "rezerwacje") {
+    // Zakładka "Rezerwacje" — kp-v6
+    rezerwacjeRender();
   } else if (APP.currentTab === "trasy") {
     // Zakładka "Trasy" — Etap 4
     trasyRender();
+  } else if (APP.currentTab === "pamietaj") {
+    // Zakładka "Listy" (dawne "Pamiętaj") — Etap 3
+    pamietajRender();
   }
 }
 

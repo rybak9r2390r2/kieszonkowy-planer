@@ -480,6 +480,21 @@ button {
   border-radius: 10px;
 }
 
+.hotel-drawer {
+  margin: -4px 16px 8px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.hotel-drawer > div {
+  margin-bottom: 4px;
+}
+
 .top-strip-left {
   display: flex;
   align-items: center;
@@ -1000,11 +1015,137 @@ button {
   font-weight: 600;
 }
 
-/* === ZAKŁADKA "PAMIĘTAJ" === */
+/* === ZAKŁADKA "REZERWACJE" === */
+
+/* Przełącznik segmentowy (TextRadioButtons) */
+.rez-toggle {
+  display: flex;
+  background: #F3F4F6;
+  border-radius: 8px;
+  padding: 4px;
+  margin: 16px;
+  gap: 4px;
+}
+
+body.dark .rez-toggle {
+  background: #1E1F22;
+}
+
+.rez-toggle-btn {
+  flex: 1;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 36px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rez-toggle-btn.active {
+  background: #FFFFFF;
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+body.dark .rez-toggle-btn.active {
+  background: #2A2D31;
+}
+
+.rez-sekcja {
+  margin-bottom: 32px;
+  padding: 0 16px;
+}
+
+/* Wykryte ze szkiców (notatki) */
+.rez-szkic-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+.btn-pokaz-dzien {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.btn-pokaz-dzien:hover {
+  background: var(--border);
+}
+
+/* === ZAKŁADKA "LISTY" (dawne "PAMIĘTAJ") === */
 
 .pam-sekcja {
   margin-bottom: 32px;
   padding: 0 16px;
+}
+
+.pam-sekcja-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--border);
+  cursor: pointer;
+}
+
+.pam-sekcja-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pam-progress {
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.pam-toggle-icon {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.pam-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.pam-filter input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.pam-sekcja-body {
+  margin-top: 12px;
 }
 
 .pam-sekcja-title {

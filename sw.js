@@ -1,7 +1,7 @@
 // sw.js — Service Worker (Cache-First, offline support)
 "use strict";
 
-const CACHE_VERSION = "kp-v5";
+const CACHE_VERSION = "kp-v7";
 const CACHE_FILES = [
   "./",
   "./index.html",
@@ -12,6 +12,7 @@ const CACHE_FILES = [
   "./js/linki.js",
   "./js/gpx.js",
   "./js/widok-dzis.js",
+  "./js/widok-rezerwacje.js",
   "./js/widok-pamietaj.js",
   "./js/widok-trasy.js",
   "./js/app.js",

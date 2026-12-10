@@ -16,7 +16,7 @@
   <div class="top-bar">
     <div class="top-bar-title">Kieszonkowy Planer</div>
     <button id="btn-settings" class="btn-settings" aria-label="Ustawienia">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6m5.2-14.2l-4.2 4.2m0 6l4.2 4.2M23 12h-6m-6 0H1m18.2-5.2l-4.2 4.2m0 6l4.2 4.2"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
   </div>
 
@@ -34,10 +34,10 @@
     </div>
   </div>
 
-  <!-- Zakładka 2: Pamiętaj -->
-  <div id="tab-pamietaj" class="tab-content hidden" data-tab="pamietaj">
+  <!-- Zakładka 2: Rezerwacje -->
+  <div id="tab-rezerwacje" class="tab-content hidden" data-tab="rezerwacje">
     <div class="container">
-      <p>Zakładka Pamiętaj — w budowie (Etap 3)</p>
+      <p>Zakładka Rezerwacje — w budowie (kp-v6)</p>
     </div>
   </div>
 
@@ -45,6 +45,13 @@
   <div id="tab-trasy" class="tab-content hidden" data-tab="trasy">
     <div class="container">
       <p>Zakładka Trasy — w budowie (Etap 4)</p>
+    </div>
+  </div>
+
+  <!-- Zakładka 4: Listy -->
+  <div id="tab-pamietaj" class="tab-content hidden" data-tab="pamietaj">
+    <div class="container">
+      <p>Zakładka Listy — w budowie (Etap 3)</p>
     </div>
   </div>
 
@@ -56,17 +63,23 @@
       </span>
       <span>Dziś</span>
     </button>
-    <button class="tab-btn" data-tab="pamietaj" aria-label="Pamiętaj">
+    <button class="tab-btn" data-tab="rezerwacje" aria-label="Rezerwacje">
       <span class="tab-icon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
       </span>
-      <span>Pamiętaj</span>
+      <span>Rezerwacje</span>
     </button>
     <button class="tab-btn" data-tab="trasy" aria-label="Trasy">
       <span class="tab-icon">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
       </span>
       <span>Trasy</span>
+    </button>
+    <button class="tab-btn" data-tab="pamietaj" aria-label="Listy">
+      <span class="tab-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </span>
+      <span>Listy</span>
     </button>
   </nav>
 
@@ -82,7 +95,7 @@
       <div class="modal-section">
         <h3>Wczytaj plan</h3>
         <label for="btn-import-json" class="btn-import">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
           Wybierz plik .json
         </label>
         <input type="file" id="btn-import-json" accept=".json" style="display: none;">
@@ -129,6 +142,7 @@
   <script src="js/linki.js"></script>
   <script src="js/gpx.js"></script>
   <script src="js/widok-dzis.js"></script>
+  <script src="js/widok-rezerwacje.js"></script>
   <script src="js/widok-pamietaj.js"></script>
   <script src="js/widok-trasy.js"></script>
   <script src="js/app.js"></script>

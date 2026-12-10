@@ -75,40 +75,115 @@ function dzisPrzewinPasek() {
 function dzisKompaktowePaski(day) {
   const strips = [];
 
-  // Hotel (zameldowanie/wymeldowanie)
+  // Rezerwacje przejazdów z tego dnia (loty, pociągi)
+  if (APP.currentPlan.rezerwacje) {
+    for (const rez of APP.currentPlan.rezerwacje) {
+      if (rez.date === day.date) {
+        const icon = rez.type === "flight" ? ikona("plane", 16) : ikona("train", 16);
+        const iconClass = rez.type === "flight" ? "plane" : "ticket";
+        strips.push(`
+          <div class="top-strip">
+            <div class="top-strip-left">
+              <div class="top-strip-icon ${iconClass}">${icon}</div>
+              <div class="top-strip-text">${rez.label}</div>
+            </div>
+            <div class="top-strip-right">${rez.time || ""}</div>
+          </div>
+        `);
+      }
+    }
+  }
+
+  // Notatki-rezerwacje z tego dnia (Nocleg —, Lot —, Pociąg —, Prom —)
+  if (day.items) {
+    for (const item of day.items) {
+      if (item.kind !== "note") continue;
+      const text = item.text || "";
+      if (text.startsWith("Nocleg —")) {
+        strips.push(`
+          <div class="top-strip">
+            <div class="top-strip-left">
+              <div class="top-strip-icon hotel">${ikona("bed", 16)}</div>
+              <div class="top-strip-text">${text}</div>
+            </div>
+          </div>
+        `);
+      } else if (text.startsWith("Lot —") || text.startsWith("Pociąg —") || text.startsWith("Prom —")) {
+        strips.push(`
+          <div class="top-strip">
+            <div class="top-strip-left">
+              <div class="top-strip-icon plane">${ikona("plane", 16)}</div>
+              <div class="top-strip-text">${text}</div>
+            </div>
+          </div>
+        `);
+      }
+    }
+  }
+
+  // Hotel dzisiejszej nocy (każdy dzień pobytu, nie tylko cin/cout)
   if (APP.currentPlan.noclegi) {
     for (const nocleg of APP.currentPlan.noclegi) {
+      // Zameldowanie (dzień cin)
       if (nocleg.cin === day.date) {
         const cinTxt = nocleg.cinFrom && nocleg.cinTo ? `${nocleg.cinFrom}–${nocleg.cinTo}` : nocleg.cinFrom || "15:00";
         strips.push(`
-          <div class="top-strip">
+          <div class="top-strip" style="cursor: pointer;" data-hotel-toggle="${nocleg.cin}">
             <div class="top-strip-left">
               <div class="top-strip-icon hotel">${ikona("bed", 16)}</div>
               <div class="top-strip-text">Zameldowanie: ${nocleg.name}</div>
             </div>
             <div class="top-strip-right">${cinTxt}</div>
           </div>
+          <div id="hotel-drawer-${nocleg.cin}" class="hotel-drawer hidden">
+            ${nocleg.addr ? `<div><strong>Adres:</strong> ${nocleg.addr}</div>` : ""}
+            ${nocleg.cinFrom && nocleg.cinTo ? `<div><strong>Zameldowanie:</strong> ${nocleg.cinFrom}–${nocleg.cinTo}</div>` : ""}
+            ${nocleg.coutTime ? `<div><strong>Wymeldowanie:</strong> ${nocleg.coutTime}</div>` : ""}
+            ${nocleg.bf === "tak" && nocleg.bfFrom && nocleg.bfTo ? `<div><strong>Śniadanie:</strong> ${nocleg.bfFrom}–${nocleg.bfTo}</div>` : ""}
+            <div style="display: flex; gap: 8px; margin-top: 12px;">
+              ${nocleg.ll ? `<button class="btn-prowadz" data-ll="${nocleg.ll.join(",")}" data-name="${nocleg.name}">${ikona("nav", 16)} Prowadź</button>` : ""}
+              ${nocleg.loc || nocleg.addr ? `<button class="btn-pokaz" data-hotel-name="${nocleg.name}" data-hotel-addr="${nocleg.addr || ""}" data-hotel-loc='${JSON.stringify(nocleg.loc || {})}'>${ikona("eye", 16)} Pokaż</button>` : ""}
+            </div>
+          </div>
         `);
       }
-      if (nocleg.cout === day.date) {
+      // Wymeldowanie (dzień cout)
+      else if (nocleg.cout === day.date) {
         const coutTxt = nocleg.coutTime || "11:00";
         strips.push(`
-          <div class="top-strip">
+          <div class="top-strip" style="cursor: pointer;" data-hotel-toggle="${nocleg.cout}-out">
             <div class="top-strip-left">
               <div class="top-strip-icon hotel">${ikona("bed", 16)}</div>
               <div class="top-strip-text">Wymeldowanie: ${nocleg.name}</div>
             </div>
             <div class="top-strip-right">${coutTxt}</div>
           </div>
+          <div id="hotel-drawer-${nocleg.cout}-out" class="hotel-drawer hidden">
+            ${nocleg.addr ? `<div><strong>Adres:</strong> ${nocleg.addr}</div>` : ""}
+            ${nocleg.coutTime ? `<div><strong>Wymeldowanie:</strong> ${nocleg.coutTime}</div>` : ""}
+            ${nocleg.bf === "tak" && nocleg.bfFrom && nocleg.bfTo ? `<div><strong>Śniadanie:</strong> ${nocleg.bfFrom}–${nocleg.bfTo}</div>` : ""}
+            <div style="display: flex; gap: 8px; margin-top: 12px;">
+              ${nocleg.ll ? `<button class="btn-prowadz" data-ll="${nocleg.ll.join(",")}" data-name="${nocleg.name}">${ikona("nav", 16)} Prowadź</button>` : ""}
+              ${nocleg.loc || nocleg.addr ? `<button class="btn-pokaz" data-hotel-name="${nocleg.name}" data-hotel-addr="${nocleg.addr || ""}" data-hotel-loc='${JSON.stringify(nocleg.loc || {})}'>${ikona("eye", 16)} Pokaż</button>` : ""}
+            </div>
+          </div>
         `);
       }
-      // Śniadanie dzisiejszego hotelu
-      if (day.date > nocleg.cin && day.date <= nocleg.cout && nocleg.bf === "tak" && nocleg.bfFrom && nocleg.bfTo) {
+      // Pozostałe noce (między cin a cout, pominięte cin/cout)
+      else if (day.date > nocleg.cin && day.date < nocleg.cout) {
         strips.push(`
-          <div class="top-strip">
+          <div class="top-strip" style="cursor: pointer;" data-hotel-toggle="${day.date}-stay">
             <div class="top-strip-left">
               <div class="top-strip-icon hotel">${ikona("bed", 16)}</div>
-              <div class="top-strip-text">Śniadanie: ${nocleg.bfFrom}–${nocleg.bfTo}</div>
+              <div class="top-strip-text">Nocleg: ${nocleg.name}</div>
+            </div>
+          </div>
+          <div id="hotel-drawer-${day.date}-stay" class="hotel-drawer hidden">
+            ${nocleg.addr ? `<div><strong>Adres:</strong> ${nocleg.addr}</div>` : ""}
+            ${nocleg.bf === "tak" && nocleg.bfFrom && nocleg.bfTo ? `<div><strong>Śniadanie:</strong> ${nocleg.bfFrom}–${nocleg.bfTo}</div>` : ""}
+            <div style="display: flex; gap: 8px; margin-top: 12px;">
+              ${nocleg.ll ? `<button class="btn-prowadz" data-ll="${nocleg.ll.join(",")}" data-name="${nocleg.name}">${ikona("nav", 16)} Prowadź</button>` : ""}
+              ${nocleg.loc || nocleg.addr ? `<button class="btn-pokaz" data-hotel-name="${nocleg.name}" data-hotel-addr="${nocleg.addr || ""}" data-hotel-loc='${JSON.stringify(nocleg.loc || {})}'>${ikona("eye", 16)} Pokaż</button>` : ""}
             </div>
           </div>
         `);
@@ -165,7 +240,14 @@ function dzisOsDnia(day) {
     if (item.kind === "place") return dzisKartaMiejsce(item, idx);
     if (item.kind === "transit_group") return dzisKartaPrzejazd(item, idx);
     if (item.kind === "outdoor") return dzisKartaOutdoor(item, idx);
-    if (item.kind === "note") return dzisKartaNotatka(item);
+    if (item.kind === "note") {
+      // Pomiń notatki-rezerwacje (pokazane już u góry dnia)
+      const text = item.text || "";
+      if (text.startsWith("Nocleg —") || text.startsWith("Lot —") || text.startsWith("Pociąg —") || text.startsWith("Prom —")) {
+        return "";
+      }
+      return dzisKartaNotatka(item);
+    }
     return "";
   }).join("");
 
@@ -254,6 +336,7 @@ function dzisCiekawostkiSekcja(day) {
     let icon = ikona("info", 14);
     if (c.ic === "flag") icon = "🚩";
     if (c.ic === "star") icon = "⭐";
+    if (c.ic === "bus") icon = ikona("info", 14);
 
     const tip = c.tip ? `<small>${c.tip}</small>` : "";
     return `<div class="ciekawostka-item">${icon} ${c.tx}${tip ? `<br>${tip}` : ""}</div>`;
@@ -305,6 +388,44 @@ function dzisNasluchy() {
     });
   });
 
+  // Klik w pasek hotelu → rozwiń/zwiń szufladkę
+  document.querySelectorAll("[data-hotel-toggle]").forEach(strip => {
+    strip.addEventListener("click", () => {
+      const drawerId = `hotel-drawer-${strip.dataset.hotelToggle}`;
+      const drawer = document.getElementById(drawerId);
+      if (drawer) {
+        drawer.classList.toggle("hidden");
+      }
+    });
+  });
+
+  // Przyciski "Prowadź" i "Pokaż" w szufladkach hoteli
+  document.querySelectorAll(".hotel-drawer .btn-prowadz").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const ll = btn.dataset.ll.split(",").map(Number);
+      const name = btn.dataset.name;
+      const url = linkiProwadz(ll, name);
+      if (url) {
+        if (url.startsWith("geo:")) {
+          window.location.href = url;
+        } else {
+          window.open(url, "_blank");
+        }
+      }
+    });
+  });
+
+  document.querySelectorAll(".hotel-drawer .btn-pokaz").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const name = btn.dataset.hotelName;
+      const addr = btn.dataset.hotelAddr;
+      const loc = JSON.parse(btn.dataset.hotelLoc || "{}");
+      dzisPokazModal({ name, addr, loc });
+    });
+  });
+
   // Gest swipe (lewo/prawo) na całej zakładce (z wykluczeniem paska dni)
   const tabDzis = document.getElementById("tab-dzis");
   if (tabDzis) {
@@ -341,8 +462,8 @@ function dzisNasluchy() {
     });
   }
 
-  // Przyciski „Prowadź"
-  document.querySelectorAll(".btn-prowadz").forEach(btn => {
+  // Przyciski „Prowadź" w osi dnia
+  document.querySelectorAll(".os-dnia .btn-prowadz").forEach(btn => {
     btn.addEventListener("click", () => {
       const ll = btn.dataset.ll.split(",").map(Number);
       const name = btn.dataset.name;
@@ -357,8 +478,8 @@ function dzisNasluchy() {
     });
   });
 
-  // Przyciski „Pokaż"
-  document.querySelectorAll(".btn-pokaz").forEach(btn => {
+  // Przyciski „Pokaż" w osi dnia
+  document.querySelectorAll(".os-dnia .btn-pokaz").forEach(btn => {
     btn.addEventListener("click", () => {
       const idx = parseInt(btn.dataset.idx);
       const day = APP.currentPlan.dni[APP.currentDayIndex];
